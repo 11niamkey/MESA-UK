@@ -101,8 +101,8 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               className="flex items-center gap-2 cursor-pointer group py-1 shrink-0 focus:outline-none"
               onClick={() => onNavigate(ViewState.LANDING)}
-              title="Torna alla schermata di benvenuto per cambiare ruolo"
-              aria-label="Torna alla schermata di benvenuto MESA"
+              title={tr('Torna alla schermata di benvenuto per cambiare ruolo', 'Back to welcome screen to switch role')}
+              aria-label={tr('Torna alla schermata di benvenuto MESA', 'Back to MESA welcome screen')}
             >
               <div
                 className={`flex items-center gap-1.5 sm:gap-2 text-white px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl sm:rounded-2xl shadow-lg border transition-all duration-300 group-hover:scale-105 shrink-0 ${roleTheme.pillClass}`}
@@ -131,8 +131,8 @@ export const Header: React.FC<HeaderProps> = ({
                   type="button"
                   onClick={onChangeAddress}
                   className="flex flex-col justify-center text-left py-1.5 px-2.5 sm:px-3 bg-neutral-900 hover:bg-neutral-800 border border-white/10 hover:border-orange-500/40 rounded-xl cursor-pointer transition-all min-w-0 max-w-[135px] sm:max-w-[175px] overflow-hidden shrink"
-                  title={`Zona attiva: ${fullCity} (tocca per cambiare)`}
-                  aria-label={`Cambia località (${fullCity})`}
+                  title={tr(`Zona attiva: ${fullCity} (tocca per cambiare)`, `Active area: ${fullCity} (tap to change)`)}
+                  aria-label={tr(`Cambia località (${fullCity})`, `Change location (${fullCity})`)}
                 >
                   <div className="hidden sm:flex items-center gap-1 min-w-0">
                     <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse shrink-0"></span>
@@ -169,7 +169,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 <ClipboardList className="w-4 h-4 shrink-0" />
-                <span className="hidden lg:inline whitespace-nowrap">Ordini</span>
+                <span className="hidden lg:inline whitespace-nowrap">{tr('Ordini', 'Orders')}</span>
                 {orderCount > 0 && (
                   <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[9px] font-black leading-none rounded-full bg-orange-500 text-black shrink-0">
                     {orderCount}
@@ -190,7 +190,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 <Crown className="w-4 h-4 shrink-0" />
-                <span className="hidden lg:inline whitespace-nowrap">Abbonamenti</span>
+                <span className="hidden lg:inline whitespace-nowrap">{tr('Abbonamenti', 'Plans')}</span>
                 {adminUnreadClubCount > 0 && (
                   <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[9px] font-black leading-none rounded-full bg-red-600 text-white animate-pulse shrink-0">
                     +{adminUnreadClubCount}
@@ -211,7 +211,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 <FileText className="w-4 h-4 shrink-0" />
-                <span className="hidden lg:inline whitespace-nowrap">Candidature</span>
+                <span className="hidden lg:inline whitespace-nowrap">{tr('Candidature', 'Applications')}</span>
                 {adminPendingAppsCount > 0 && (
                   <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[9px] font-black leading-none rounded-full bg-red-600 text-white animate-pulse shrink-0">
                     {adminPendingAppsCount}
@@ -232,7 +232,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 <ChefHat className="w-4 h-4 shrink-0" />
-                <span className="hidden lg:inline whitespace-nowrap">Cuochi</span>
+                <span className="hidden lg:inline whitespace-nowrap">{tr('Cuochi', 'Chefs')}</span>
               </button>
 
               <button
@@ -248,7 +248,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 <Users className="w-4 h-4 shrink-0" />
-                <span className="hidden lg:inline whitespace-nowrap">Utenti</span>
+                <span className="hidden lg:inline whitespace-nowrap">{tr('Utenti', 'Users')}</span>
               </button>
 
               <button
@@ -264,7 +264,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 <Landmark className="w-4 h-4 shrink-0" />
-                <span className="hidden lg:inline whitespace-nowrap">Conti</span>
+                <span className="hidden lg:inline whitespace-nowrap">{tr('Conti', 'Finance')}</span>
               </button>
             </nav>
           ) : currentUser?.role === 'chef' && onSelectPersonalTab ? (
@@ -282,7 +282,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 <ClipboardList className="w-4 h-4 shrink-0" />
-                <span className="hidden lg:inline whitespace-nowrap">Ordini</span>
+                <span className="hidden lg:inline whitespace-nowrap">{tr('Ordini', 'Orders')}</span>
                 {orderCount > 0 && (
                   <span
                     className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[9px] font-black leading-none rounded-full shrink-0 ${
@@ -307,7 +307,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 <UtensilsCrossed className="w-4 h-4 shrink-0" />
-                <span className="hidden lg:inline whitespace-nowrap">I Miei Piatti</span>
+                <span className="hidden lg:inline whitespace-nowrap">{tr('I Miei Piatti', 'My Dishes')}</span>
               </button>
 
               <button

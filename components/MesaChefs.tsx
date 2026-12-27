@@ -35,15 +35,15 @@ export const MesaChefs: React.FC<MesaChefsProps> = ({ chefs, reviews = [], onVie
         <div className="relative z-10 text-center max-w-3xl mx-auto">
           <div className="inline-flex items-center justify-center px-4 py-1.5 mb-4 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-400 text-xs font-bold uppercase tracking-widest">
             <ShieldCheck className="w-3 h-3 mr-2" />
-            {tr('Cuochi Indipendenti • Provincia di Pordenone (PN)', 'Independent Chefs • Province of Pordenone (PN)')}
+            {tr('Cuochi Indipendenti • Regno Unito (UK)', 'Independent Chefs • United Kingdom (UK)')}
           </div>
           <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight whitespace-nowrap truncate">
             {tr('Cuochi Indipendenti su', 'Independent Chefs on')} <span className="text-orange-500">MESA</span>
           </h2>
           <p className="text-sm sm:text-base text-gray-400 leading-relaxed mb-2">
             {tr(
-              'Cuochi indipendenti presenti nella Provincia di Pordenone (PN). MESA mette a disposizione lo spazio digitale di incontro: preparazione, ingredienti e conformità restano responsabilità diretta del singolo cuoco.',
-              'Independent home chefs in the Province of Pordenone (PN). MESA provides the digital marketplace: preparation, ingredients, and compliance remain the direct responsibility of each chef.'
+              'Cuochi indipendenti presenti nel Regno Unito (UK). MESA mette a disposizione lo spazio digitale di incontro: preparazione, ingredienti e conformità restano responsabilità diretta del singolo cuoco.',
+              'Independent home chefs across the United Kingdom (UK). MESA provides the digital marketplace: preparation, ingredients, and compliance remain the direct responsibility of each chef.'
             )}
           </p>
         </div>

@@ -100,7 +100,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       <div 
         className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" 
         onClick={onClose} 
-        aria-label="Chiudi carrello"
+        aria-label={tr('Chiudi carrello', 'Close cart')}
       />
       
       <div className="relative z-10 w-full max-w-lg max-h-[90dvh] flex flex-col bg-white rounded-[2rem] shadow-2xl overflow-hidden animate-fade-in-up">
@@ -110,7 +110,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <button 
                 onClick={onClose} 
                 className="p-2 hover:bg-gray-100 rounded-xl text-gray-600 transition-colors flex items-center gap-1.5 text-xs font-black uppercase tracking-wider shrink-0"
-                title="Torna alla navigazione"
+                title={tr('Torna alla navigazione', 'Back to menu')}
               >
                 <ArrowLeft className="w-4 h-4 text-orange-600 shrink-0" />
                 <span className="hidden xs:inline">Menu</span>
@@ -123,7 +123,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <button 
               onClick={onClose} 
               className="p-2 hover:bg-orange-50 rounded-full text-gray-400 hover:text-orange-600 transition-colors shrink-0"
-              title="Chiudi"
+              title={tr('Chiudi', 'Close')}
             >
               <X className="w-6 h-6 shrink-0" />
             </button>
@@ -190,7 +190,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         {/* Customizations display */}
                         {(item.preferences.spiceLevel > 0 || item.preferences.notes) && (
                           <div className="text-[10px] text-gray-400 bg-gray-50 p-2 rounded mb-2 space-y-1">
-                            {item.preferences.spiceLevel > 0 && <div>🌶️ Piccantezza: {item.preferences.spiceLevel}/3</div>}
+                            {item.preferences.spiceLevel > 0 && <div>🌶️ {tr('Piccantezza', 'Spice level')}: {item.preferences.spiceLevel}/3</div>}
                             {item.preferences.notes && <div className="italic">"{item.preferences.notes}"</div>}
                           </div>
                         )}
@@ -200,7 +200,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             <button 
                               type="button"
                               onClick={() => onUpdateQuantity(item.id, -1)}
-                              aria-label="Diminuisci quantità"
+                              aria-label={tr('Diminuisci quantità', 'Decrease quantity')}
                               className="w-9 h-9 rounded-md bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:text-orange-600 shadow-sm shrink-0"
                             >
                               <Minus className="w-3.5 h-3.5 shrink-0" />
@@ -209,7 +209,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             <button 
                               type="button"
                               onClick={() => onUpdateQuantity(item.id, 1)}
-                              aria-label="Aumenta quantità"
+                              aria-label={tr('Aumenta quantità', 'Increase quantity')}
                               className="w-9 h-9 rounded-md bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:text-orange-600 shadow-sm shrink-0"
                             >
                               <Plus className="w-3.5 h-3.5 shrink-0" />

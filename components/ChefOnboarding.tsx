@@ -9,7 +9,7 @@ import { Chef, AppUser, ChefApplication, ChefDocument, Continent } from '../type
 import { CountryFlag } from './CountryFlag';
 import { ImagePickerBox } from './ImagePickerBox';
 import { AllergensPicker } from './Allergens';
-import { PORDENONE_COMUNI, findPordenoneComune, isPordenoneLocation, normalizeLocationToPordenone } from './italianTerritoryData';
+import { UK_CITIES, findUkCity } from './italianTerritoryData';
 import { sanitizeInputLive, sanitizeText, TEXT_LIMITS } from '../utils/sanitize';
 
 interface ChefOnboardingProps {
@@ -21,20 +21,20 @@ interface ChefOnboardingProps {
 }
 
 const WEEKDAYS = [
-  { id: 1, label: 'Lunedì', short: 'Lun', flag: 'L' },
-  { id: 2, label: 'Martedì', short: 'Mar', flag: 'M' },
-  { id: 3, label: 'Mercoledì', short: 'Mer', flag: 'M' },
-  { id: 4, label: 'Giovedì', short: 'Gio', flag: 'G' },
-  { id: 5, label: 'Venerdì', short: 'Ven', flag: 'V' },
-  { id: 6, label: 'Sabato', short: 'Sab', flag: 'S' },
-  { id: 0, label: 'Domenica', short: 'Dom', flag: 'D' },
+  { id: 1, label: 'Monday', short: 'Mon', flag: 'M' },
+  { id: 2, label: 'Tuesday', short: 'Tue', flag: 'T' },
+  { id: 3, label: 'Wednesday', short: 'Wed', flag: 'W' },
+  { id: 4, label: 'Thursday', short: 'Thu', flag: 'T' },
+  { id: 5, label: 'Friday', short: 'Fri', flag: 'F' },
+  { id: 6, label: 'Saturday', short: 'Sat', flag: 'S' },
+  { id: 0, label: 'Sunday', short: 'Sun', flag: 'S' },
 ];
 
 const PRESET_TIME_SLOTS = [
-  { id: 'pranzo', label: 'Pranzo Caldo', slot: '12:00 - 15:00', icon: Sun, desc: 'Pausa pranzo da asporto o consegna espressa' },
-  { id: 'pomeriggio', label: 'Merenda & Dolci', slot: '15:00 - 18:00', icon: Sunset, desc: 'Snack tradizionali e pasticceria casalinga' },
-  { id: 'cena', label: 'Cena Familiare', slot: '19:00 - 22:00', icon: Moon, desc: 'La fascia di punta per le cene serali' },
-  { id: 'cena_tarda', label: 'Cena Serale Tarda', slot: '21:00 - 23:30', icon: Clock, desc: 'Per ordini serali e dopocena' },
+  { id: 'lunch', label: 'Hot Lunch', slot: '12:00 - 15:00', icon: Sun, desc: 'Lunchtime takeaway or express local delivery' },
+  { id: 'afternoon', label: 'Afternoon & Treats', slot: '15:00 - 18:00', icon: Sunset, desc: 'Traditional snacks and homemade bakes' },
+  { id: 'dinner', label: 'Family Dinner', slot: '19:00 - 22:00', icon: Moon, desc: 'Peak slot for evening dinners' },
+  { id: 'late_dinner', label: 'Late Evening', slot: '21:00 - 23:30', icon: Clock, desc: 'For late-night orders' },
 ];
 
 const compressImageFile = (file: File, maxWidth = 640, quality = 0.72): Promise<string> =>
@@ -84,17 +84,17 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
   const [brandName, setBrandName] = useState(currentUser ? (currentUser.brandName || `${currentUser.name} Home Chef`) : '');
   const [email, setEmail] = useState(currentUser ? currentUser.email : '');
   const [password, setPassword] = useState('');
-  const [phone, setPhone] = useState(currentUser?.phone || '+39 ');
-  const [nationality, setNationality] = useState('🇮🇹');
-  const [countryName, setCountryName] = useState('Italia');
+  const [phone, setPhone] = useState(currentUser?.phone || '+44 ');
+  const [nationality, setNationality] = useState('🇬🇧');
+  const [countryName, setCountryName] = useState('United Kingdom');
   const [continent, setContinent] = useState<Continent>('Europa');
   const [location, setLocation] = useState(
     currentUser?.addresses?.[0]
-      ? normalizeLocationToPordenone(`${currentUser.addresses[0].street}, ${currentUser.addresses[0].city}`)
-      : 'Pordenone (PN), Centro'
+      ? `${currentUser.addresses[0].street}, ${currentUser.addresses[0].city}`
+      : 'London, UK'
   );
   const [bio, setBio] = useState('');
-  const [specialties, setSpecialties] = useState<string[]>(['Cucina Casalinga', 'Ricette di Famiglia']);
+  const [specialties, setSpecialties] = useState<string[]>(['Homemade Cooking', 'Family Recipes']);
   const [newSpecialty, setNewSpecialty] = useState('');
 
   // Availability & Calendar Schedule State
@@ -133,7 +133,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
         if (currentUser.phone) setPhone(currentUser.phone);
         if (currentUser.avatarUrl) setAvatarUrl(currentUser.avatarUrl);
         if (currentUser.addresses?.[0]) {
-          setLocation(normalizeLocationToPordenone(`${currentUser.addresses[0].street}, ${currentUser.addresses[0].city}`));
+          setLocation(`${currentUser.addresses[0].street}, ${currentUser.addresses[0].city}`);
         }
       }
     }
@@ -186,7 +186,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
         setErrorMsg('');
       }
     } catch {
-      setErrorMsg('Impossibile leggere la foto della cucina.');
+      setErrorMsg('Unable to read this kitchen photo.');
     }
   };
 
@@ -201,7 +201,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
       try {
         fileData = await compressImageFile(file, 640, 0.65);
       } catch {
-        setErrorMsg('Impossibile leggere questa immagine. Prova con un file JPG o PNG.');
+        setErrorMsg('Unable to read this image. Please try a JPG or PNG file.');
         return;
       }
     } else if (file.size <= MAX_PDF_DOC_BYTES) {
@@ -212,11 +212,11 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
         reader.readAsDataURL(file);
       });
       if (!fileData) {
-        setErrorMsg('Impossibile leggere il documento PDF. Riprova o carica una foto del documento.');
+        setErrorMsg('Unable to read this PDF document. Please retry or upload a photo of the document.');
         return;
       }
     } else {
-      setErrorMsg(`Il file "${file.name}" supera 450 KB. Carica un PDF più leggero oppure scatta una foto JPG/PNG del documento (viene compressa automaticamente da MESA).`);
+      setErrorMsg(`The file "${file.name}" exceeds 450 KB. Please upload a smaller PDF or take a JPG/PNG photo (MESA compresses it automatically).`);
       return;
     }
 
@@ -224,7 +224,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
       .filter(d => d.type !== type)
       .reduce((acc, d) => acc + (d.fileData?.length || 0), 0);
     if (otherDocsSize + (fileData?.length || 0) > MAX_TOTAL_DOCS_DATA_CHARS) {
-      setErrorMsg('Lo spazio totale dei documenti allegati è troppo grande. Scatta una foto JPG/PNG del documento così MESA la comprime automaticamente.');
+      setErrorMsg('Total attached document size is too large. Please upload a JPG/PNG photo of the document so MESA can compress it automatically.');
       return;
     }
 
@@ -237,7 +237,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
         ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
         : `${Math.max(1, Math.round(file.size / 1024))} KB`,
       ...(fileData ? { fileData } : {}),
-      uploadedAt: new Date().toLocaleDateString('it-IT'),
+      uploadedAt: new Date().toLocaleDateString('en-GB'),
       isVerified: false
     };
     setDocuments(prev => [...prev.filter(d => d.type !== type), newDoc]);
@@ -262,16 +262,12 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
   const handleNextStep = () => {
     setErrorMsg('');
     if (step === 1) {
-      if (!fullName.trim() || !brandName.trim() || !email.trim() || !email.includes('@') || !phone.trim() || phone.trim() === '+39' || !location.trim()) {
-        setErrorMsg('Compila tutti i campi obbligatori (*) di Profilo, Email, Telefono e Sede Cucina prima di continuare.');
-        return;
-      }
-      if (!isPordenoneLocation(location)) {
-        setErrorMsg('L\'area di competenza è riservata alla Provincia di Pordenone (PN). Seleziona un comune della Provincia di Pordenone.');
+      if (!fullName.trim() || !brandName.trim() || !email.trim() || !email.includes('@') || !phone.trim() || phone.trim() === '+44' || !location.trim()) {
+        setErrorMsg('Please fill in all required (*) Profile, Email, Phone, and Kitchen Location fields before continuing.');
         return;
       }
       if (!currentUser && password.trim().length > 0 && password.trim().length < 4) {
-        setErrorMsg('La password (se inserita) deve contenere almeno 4 caratteri.');
+        setErrorMsg('Password (if provided) must be at least 4 characters long.');
         return;
       }
     }
@@ -281,21 +277,16 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
   const handleSubmit = async () => {
     setErrorMsg('');
     if (!fullName.trim() || !brandName.trim() || !email.trim() || !phone.trim() || !location.trim()) {
-      setErrorMsg('Completa tutti i campi anagrafici obbligatori nello Step 1.');
-      setStep(1);
-      return;
-    }
-    if (!isPordenoneLocation(location)) {
-      setErrorMsg('La sede della cucina deve trovarsi nella Provincia di Pordenone (PN).');
+      setErrorMsg('Please complete all required profile fields in Step 1.');
       setStep(1);
       return;
     }
     if (!proposedDishName.trim() || !proposedDishDesc.trim() || !proposedDishPrice || proposedDishPrice <= 0) {
-      setErrorMsg('Inserisci il nome reale, la descrizione e un prezzo valido per il tuo primo piatto.');
+      setErrorMsg('Please enter the name, description, and a valid price (£) for your first dish.');
       return;
     }
     if (!foodSafetyAccepted) {
-      setErrorMsg('Devi confermare la dichiarazione di conformità igienico-sanitaria e responsabilità alimentare nello Step 3.');
+      setErrorMsg('Please confirm the food hygiene compliance and independent chef liability declaration in Step 3.');
       setStep(3);
       return;
     }
@@ -311,12 +302,12 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
       brandName: sanitizeText(brandName, TEXT_LIMITS.BRAND_NAME),
       email: email.trim().toLowerCase(),
       phone: sanitizeText(phone, TEXT_LIMITS.PHONE),
-      nationality: sanitizeText(nationality, 16) || '🇮🇹',
-      countryName: sanitizeText(countryName, TEXT_LIMITS.ADDRESS_CITY) || 'Italia',
+      nationality: sanitizeText(nationality, 16) || '🇬🇧',
+      countryName: sanitizeText(countryName, TEXT_LIMITS.ADDRESS_CITY) || 'United Kingdom',
       continent: continent || 'Europa',
       location: sanitizeText(location, TEXT_LIMITS.ADDRESS_STREET),
-      bio: sanitizeText(bio, TEXT_LIMITS.CHEF_BIO) || 'Appassionato/a di cucina autentica casalinga.',
-      specialties: specialties.length > 0 ? specialties.map(s => sanitizeText(s, 40)).filter(Boolean) : ['Cucina Casalinga'],
+      bio: sanitizeText(bio, TEXT_LIMITS.CHEF_BIO) || 'Passionate about authentic homemade cooking.',
+      specialties: specialties.length > 0 ? specialties.map(s => sanitizeText(s, 40)).filter(Boolean) : ['Homemade Cooking'],
       avatarUrl: avatarUrl || 'https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=400&q=80',
       kitchenPhotos: kitchenPhotos,
       documents: documents,
@@ -324,14 +315,14 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
       ...(sciaIadProtocol.trim() ? { sciaIadProtocol: sanitizeText(sciaIadProtocol, 80) } : {}),
       foodSafetyAccepted,
       proposedDishName: sanitizeText(proposedDishName, TEXT_LIMITS.DISH_NAME),
-      proposedDishDesc: sanitizeText(proposedDishDesc, TEXT_LIMITS.DISH_DESC) || 'Piatto preparato fresco su ordinazione.',
+      proposedDishDesc: sanitizeText(proposedDishDesc, TEXT_LIMITS.DISH_DESC) || 'Freshly prepared to order.',
       proposedDishPrice: proposedDishPrice || 14.50,
       ...(proposedDishImage.trim() ? { proposedDishImage: proposedDishImage.trim() } : {}),
       proposedDishAllergens,
       availableDays: selectedDays.length > 0 ? selectedDays : [1, 2, 3, 4, 5, 6],
       availabilitySlots: selectedSlots.length > 0 ? selectedSlots : ['12:00 - 15:00', '19:00 - 22:00'],
       status: 'pending',
-      submittedAt: new Date().toLocaleString('it-IT')
+      submittedAt: new Date().toLocaleString('en-GB')
     };
 
     try {
@@ -341,7 +332,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
       setSubmittedAppId(appId);
       setIsSuccess(true);
     } catch {
-      setErrorMsg('Errore durante il salvataggio della candidatura. Controlla la connessione e riprova.');
+      setErrorMsg('Error saving your application. Please check your connection and try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -366,14 +357,14 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                    </span>
                  </div>
                  <h2 className="text-xl sm:text-3xl font-black italic tracking-tighter leading-none text-white truncate">
-                   Candidatura & Verifica Cuoco
+                   Chef Application &amp; Verification
                  </h2>
               </div>
            </div>
            <button
              type="button"
              onClick={onClose}
-             aria-label="Chiudi"
+             aria-label="Close"
              className="min-w-[44px] min-h-[44px] p-2.5 hover:bg-white/10 rounded-full transition-colors text-gray-300 flex items-center justify-center shrink-0"
            >
              <X className="w-6 h-6" />
@@ -389,23 +380,23 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                
                <div>
                  <span className="text-[10px] font-black uppercase tracking-widest bg-gray-100 text-gray-700 px-3 py-1 rounded-full">
-                   ID Candidatura: {submittedAppId}
+                   Application ID: {submittedAppId}
                  </span>
                  <h3 className="text-3xl sm:text-4xl font-black italic text-gray-900 mt-3 mb-2">
-                   Candidatura Inviata con Successo!
+                   Application Submitted!
                  </h3>
                  <p className="text-gray-600 font-medium max-w-lg mx-auto text-sm sm:text-base leading-relaxed">
-                   La tua documentazione (autodichiarazioni, HACCP e Documento d&apos;Identità) è stata inoltrata all&apos;<strong>Amministratore MESA</strong>. Effettueremo un controllo formale dei dati entro 24 ore lavorative per abilitare il tuo profilo indipendente sulla piattaforma (senza ispezioni fisiche né certificazioni sanitarie da parte di MESA).
+                   Your details and self-declared documents (Food Hygiene &amp; Photo ID) have been forwarded to the <strong>MESA UK Admin</strong>. We will review your profile within 24 working hours to activate your independent chef listing (MESA does not perform physical kitchen inspections or issue sanitary certifications).
                  </p>
                </div>
 
                <div className="p-6 bg-orange-50 border border-orange-200 rounded-3xl text-left max-w-md mx-auto space-y-3">
                  <div className="flex items-center gap-2 text-orange-800 font-black text-xs uppercase tracking-wider">
                    <ShieldCheck className="w-4 h-4 text-orange-600" />
-                   Stato: In Fase di Valutazione
+                   Status: Under Review
                  </div>
                  <p className="text-xs text-orange-950 font-medium leading-relaxed">
-                   Riceverai aggiornamento sullo stato della verifica direttamente nella tua Area Cuoco non appena l&apos;Amministratore avrà esaminato i documenti e attivato il profilo nel catalogo MESA.
+                   You will see your updated status directly in your Chef Area as soon as the Admin reviews your application and publishes your profile in the MESA UK directory.
                  </p>
                </div>
             </div>
@@ -414,11 +405,11 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
               {/* Step Progress Bar */}
               <div className="mb-8">
                 <div className="flex items-center justify-between text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-gray-400 mb-2 overflow-x-auto scrollbar-hide gap-2">
-                  <span className={step >= 1 ? 'text-emerald-600 font-extrabold whitespace-nowrap' : 'whitespace-nowrap'}>1. Profilo</span>
-                  <span className={step >= 2 ? 'text-emerald-600 font-extrabold whitespace-nowrap' : 'whitespace-nowrap'}>2. Foto</span>
-                  <span className={step >= 3 ? 'text-emerald-600 font-extrabold whitespace-nowrap' : 'whitespace-nowrap'}>3. HACCP</span>
-                  <span className={step >= 4 ? 'text-emerald-600 font-extrabold whitespace-nowrap' : 'whitespace-nowrap'}>4. Orari</span>
-                  <span className={step >= 5 ? 'text-emerald-600 font-extrabold whitespace-nowrap' : 'whitespace-nowrap'}>5. Piatto</span>
+                  <span className={step >= 1 ? 'text-emerald-600 font-extrabold whitespace-nowrap' : 'whitespace-nowrap'}>1. Profile</span>
+                  <span className={step >= 2 ? 'text-emerald-600 font-extrabold whitespace-nowrap' : 'whitespace-nowrap'}>2. Photos</span>
+                  <span className={step >= 3 ? 'text-emerald-600 font-extrabold whitespace-nowrap' : 'whitespace-nowrap'}>3. Hygiene</span>
+                  <span className={step >= 4 ? 'text-emerald-600 font-extrabold whitespace-nowrap' : 'whitespace-nowrap'}>4. Schedule</span>
+                  <span className={step >= 5 ? 'text-emerald-600 font-extrabold whitespace-nowrap' : 'whitespace-nowrap'}>5. First Dish</span>
                 </div>
                 <div className="flex gap-1.5">
                    {[1, 2, 3, 4, 5].map(i => (
@@ -427,37 +418,37 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                 </div>
               </div>
 
-              {/* STEP 1: Dati Identità & Contatto */}
+              {/* STEP 1: Profile & Contact */}
               {step === 1 && (
                 <div className="animate-fade-in text-left space-y-6">
                    <div className="border-b border-gray-100 pb-4">
                      <h3 className="text-xl sm:text-2xl font-black italic tracking-tight text-gray-900 flex items-center gap-2.5">
-                        <User className="w-6 h-6 text-orange-600" /> Dati Anagrafici & Contatto
+                        <User className="w-6 h-6 text-orange-600" /> Personal Details &amp; Contact
                      </h3>
-                     <p className="text-xs text-gray-500 font-medium mt-1">Inserisci i tuoi dati personali per la registrazione ufficiale MESA.</p>
+                     <p className="text-xs text-gray-500 font-medium mt-1">Enter your personal details to apply as an independent chef on MESA UK.</p>
                    </div>
 
                    <div className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Nome e Cognome Completo *</label>
+                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Full Name *</label>
                           <input 
                             type="text" 
                             value={fullName} 
                             onChange={(e) => setFullName(e.target.value)} 
-                            placeholder="es. Noel Niamkey" 
+                            placeholder="e.g. Sarah Jenkins" 
                             className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-orange-500 font-bold text-sm" 
                             required 
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Nome d'Arte / Brand della Cucina *</label>
+                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Kitchen / Brand Name *</label>
                           <input 
                             type="text" 
                             value={brandName} 
                             onChange={(e) => setBrandName(e.target.value)} 
-                            placeholder="es. Chef Noel - Cucina Ivoriana" 
+                            placeholder="e.g. Chef Sarah - Authentic Kitchen" 
                             className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-orange-500 font-bold text-sm" 
                             required 
                           />
@@ -466,24 +457,24 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Email di Contatto / Accesso *</label>
+                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Contact / Login Email *</label>
                           <input 
                             type="email" 
                             value={email} 
                             onChange={(e) => setEmail(e.target.value)} 
-                            placeholder="es. chef.noel@gmail.com" 
+                            placeholder="e.g. chef.sarah@gmail.com" 
                             className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-orange-500 font-bold text-sm" 
                             required 
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Telefono / WhatsApp (per gli Ordini) *</label>
+                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">UK Phone / WhatsApp (for Orders) *</label>
                           <input 
                             type="text" 
                             value={phone} 
                             onChange={(e) => setPhone(e.target.value)} 
-                            placeholder="es. +39 347 555 2026" 
+                            placeholder="e.g. +44 7700 900123" 
                             className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-orange-500 font-mono font-bold text-sm" 
                             required 
                           />
@@ -493,13 +484,13 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                       {!currentUser && (
                         <div>
                           <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">
-                            Password per accedere all&apos;Area Cuoco (opzionale, default: demo123)
+                            Chef Area Password (optional, default: demo123)
                           </label>
                           <input 
                             type="password" 
                             value={password} 
                             onChange={(e) => setPassword(e.target.value)} 
-                            placeholder="Scegli una password per il tuo account Cuoco MESA" 
+                            placeholder="Choose a password for your MESA UK Chef account" 
                             className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-orange-500 font-bold text-sm" 
                           />
                         </div>
@@ -507,39 +498,39 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                         <div>
-                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5 whitespace-nowrap">Bandiera</label>
+                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5 whitespace-nowrap">Cuisine Flag</label>
                           <div className="flex items-center gap-2 p-3.5 bg-gray-50 border border-gray-200 rounded-2xl focus-within:ring-2 focus-within:ring-emerald-500">
                             <CountryFlag flag={nationality} title={countryName} size="sm" />
                             <input 
                               type="text" 
                               value={nationality} 
                               onChange={(e) => setNationality(e.target.value)} 
-                              placeholder="es. 🇨🇮" 
+                              placeholder="e.g. 🇬🇧" 
                               className="w-full bg-transparent outline-none font-bold text-sm text-center" 
                             />
                           </div>
                         </div>
                         <div>
-                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5 whitespace-nowrap">Nome Paese</label>
+                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5 whitespace-nowrap">Cuisine Origin</label>
                           <input 
                             type="text" 
                             value={countryName} 
                             onChange={(e) => setCountryName(e.target.value)} 
-                            placeholder="es. Costa d'Avorio" 
+                            placeholder="e.g. Nigeria, Italy, India" 
                             className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-sm" 
                           />
                         </div>
                         <div>
-                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5 whitespace-nowrap">Continente</label>
+                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5 whitespace-nowrap">Continent</label>
                           <select
                             value={continent}
                             onChange={(e) => setContinent(e.target.value as Continent)}
                             className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-xs"
                           >
-                            <option value="Europa">Europa</option>
+                            <option value="Europa">Europe</option>
                             <option value="Africa">Africa</option>
                             <option value="Asia">Asia</option>
-                            <option value="Americhe">Americhe</option>
+                            <option value="Americhe">Americas</option>
                             <option value="Oceania">Oceania</option>
                           </select>
                         </div>
@@ -548,27 +539,27 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                       <div className="space-y-2.5 bg-orange-50/50 border border-orange-100 rounded-2xl p-4">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <label className="block text-[9px] font-black text-gray-600 uppercase tracking-widest">
-                            Sede Cucina — Provincia di Pordenone (PN) *
+                            Kitchen Location — United Kingdom (UK) *
                           </label>
                           <span className="text-[9px] font-black uppercase tracking-wider bg-orange-100 text-orange-800 px-2.5 py-0.5 rounded-full">
-                            Solo Provincia di Pordenone
+                            🇬🇧 United Kingdom
                           </span>
                         </div>
                         <select
-                          value={findPordenoneComune(location)?.name || ''}
+                          value={findUkCity(location)?.name || ''}
                           onChange={(e) => {
-                            const chosen = PORDENONE_COMUNI.find(c => c.name === e.target.value);
+                            const chosen = UK_CITIES.find(c => c.name === e.target.value);
                             if (chosen) {
-                              setLocation(`${chosen.name} (PN), Centro`);
+                              setLocation(`${chosen.name}, UK (${chosen.postcodePrefix})`);
                               setErrorMsg('');
                             }
                           }}
                           className="w-full p-3.5 bg-white border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-orange-500 font-bold text-xs text-gray-900"
                         >
-                          <option value="">-- Seleziona un comune della Provincia di Pordenone --</option>
-                          {PORDENONE_COMUNI.map(c => (
+                          <option value="">-- Select a UK city --</option>
+                          {UK_CITIES.map(c => (
                             <option key={c.name} value={c.name}>
-                              {c.name} (PN) • CAP {c.zip}
+                              {c.name}, UK • {c.postcodePrefix} ({c.region})
                             </option>
                           ))}
                         </select>
@@ -576,21 +567,21 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                           type="text" 
                           value={location} 
                           onChange={(e) => setLocation(e.target.value)} 
-                          placeholder="es. Pordenone (PN), Centro o Sacile (PN), Centro" 
+                          placeholder="e.g. London, UK (E1 6AN) or Manchester, UK" 
                           className="w-full p-4 bg-white border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-orange-500 font-bold text-sm" 
                           required 
                         />
                         <p className="text-[10px] text-gray-500 font-medium">
-                          Tutti i cuochi MESA operano esclusivamente nella Provincia di Pordenone (PN). Puoi specificare quartiere o frazione dopo il comune.
+                          Specify your UK city, neighbourhood, or postcode prefix so nearby customers can find your kitchen.
                         </p>
                       </div>
 
                       <div>
-                        <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Presentazione & Storia del Cuoco</label>
+                        <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Chef Bio &amp; Culinary Story</label>
                         <textarea 
                           value={bio} 
                           onChange={(e) => setBio(e.target.value)} 
-                          placeholder="Racconta brevemente la tua passione, le ricette di famiglia che proponi e la tua filosofia culinaria..." 
+                          placeholder="Tell customers about your passion for cooking, your family recipes, and what makes your kitchen special..." 
                           rows={3} 
                           className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-orange-500 font-medium text-sm resize-none" 
                         />
@@ -599,14 +590,14 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                 </div>
               )}
 
-              {/* STEP 2: Foto Profilo & Foto Spazio Cottura */}
+              {/* STEP 2: Profile & Kitchen Photos */}
               {step === 2 && (
                 <div className="animate-fade-in text-left space-y-6">
                    <div className="border-b border-gray-100 pb-4">
                      <h3 className="text-xl sm:text-2xl font-black italic tracking-tight text-gray-900 flex items-center gap-2.5">
-                        <Camera className="w-6 h-6 text-orange-600" /> Foto Profilo & Spazio Cottura
+                        <Camera className="w-6 h-6 text-orange-600" /> Profile &amp; Kitchen Photos
                      </h3>
-                     <p className="text-xs text-gray-500 font-medium mt-1">Carica o seleziona le immagini della tua cucina e della tua figura da Cuoco MESA.</p>
+                     <p className="text-xs text-gray-500 font-medium mt-1">Upload or link your chef portrait and photos of your cooking space.</p>
                    </div>
 
                    <div className="space-y-6">
@@ -616,13 +607,13 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                         value={avatarUrl}
                         onChange={setAvatarUrl}
                         fallbackImage="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=400&q=80"
-                        label="Foto Profilo dello Chef *"
-                        helperText="Carica una foto dal tuo dispositivo oppure incolla un link URL per il profilo pubblico."
+                        label="Chef Profile Photo *"
+                        helperText="Upload a photo from your device or paste an image URL for your public profile."
                       />
 
                       {/* Kitchen Photos */}
                       <div>
-                        <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-2">Foto della Cucina / Spazio Cottura</label>
+                        <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-2">Kitchen / Cooking Space Photos</label>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                           {kitchenPhotos.map((photo, idx) => (
                             <div key={idx} className="relative group rounded-2xl overflow-hidden border border-gray-200 h-28 bg-gray-100">
@@ -638,7 +629,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                           ))}
                           <label className="border-2 border-dashed border-gray-300 hover:border-orange-500 rounded-2xl h-28 flex flex-col items-center justify-center p-3 text-center cursor-pointer transition-colors bg-gray-50 hover:bg-orange-50/30">
                             <Upload className="w-6 h-6 text-gray-400 mb-1" />
-                            <span className="text-[10px] font-black text-gray-600 uppercase">Aggiungi Foto</span>
+                            <span className="text-[10px] font-black text-gray-600 uppercase">Add Photo</span>
                             <input
                               type="file"
                               accept="image/*"
@@ -652,9 +643,9 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                         </div>
                       </div>
 
-                      {/* Tag Specialità */}
+                      {/* Specialties Tags */}
                       <div>
-                        <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-2">Tag Specialità Culinarie</label>
+                        <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-2">Culinary Specialty Tags</label>
                         <div className="flex flex-wrap gap-2 mb-3">
                           {specialties.map((spec, i) => (
                             <span key={i} className="px-3 py-1.5 bg-orange-100 text-orange-800 border border-orange-200 rounded-xl text-xs font-black flex items-center gap-1.5">
@@ -670,7 +661,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                             type="text" 
                             value={newSpecialty} 
                             onChange={(e) => setNewSpecialty(e.target.value)} 
-                            placeholder="Aggiungi specialità (es. Garba, Couscous, Lasagne...)" 
+                            placeholder="Add a specialty (e.g. Jollof Rice, Curry, Fresh Pasta...)" 
                             className="flex-1 p-3 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold" 
                           />
                           <button 
@@ -678,7 +669,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                             onClick={handleAddSpecialty}
                             className="px-4 py-3 bg-black text-white font-black text-xs uppercase tracking-wider rounded-xl hover:bg-orange-600"
                           >
-                            Aggiungi
+                            Add
                           </button>
                         </div>
                       </div>
@@ -686,20 +677,20 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                 </div>
               )}
 
-              {/* STEP 3: Documenti Ufficiali & Verifiche Igieniche */}
+              {/* STEP 3: UK Documents & Self-Declarations */}
               {step === 3 && (
                 <div className="animate-fade-in text-left space-y-6">
                    <div className="border-b border-gray-100 pb-4">
                      <h3 className="text-xl sm:text-2xl font-black italic tracking-tight text-gray-900 flex items-center gap-2.5">
-                        <ShieldCheck className="w-6 h-6 text-green-600" /> Documenti & Autodichiarazioni del Cuoco
+                        <ShieldCheck className="w-6 h-6 text-green-600" /> UK Documents &amp; Self-Declarations
                      </h3>
                      <p className="text-xs text-gray-500 font-medium mt-1">
-                       Carica i documenti e le autodichiarazioni richiesti per la registrazione sulla piattaforma. MESA non effettua ispezioni sanitarie: la conformità igienico-sanitaria, fiscale e degli allergeni resta sempre sotto la tua esclusiva responsabilità di cuoco indipendente.
+                       Upload your required self-declared documents. MESA does not perform physical kitchen inspections: food hygiene, UK allergen disclosures, and tax compliance remain strictly your sole responsibility as an independent chef.
                      </p>
                    </div>
 
                    <div className="space-y-4">
-                      {/* Documento D'Identità */}
+                      {/* Photo ID */}
                       <div className="p-5 border border-gray-200 rounded-3xl bg-gray-50 hover:border-orange-500/50 transition-all">
                         <div className="flex items-center justify-between gap-4 mb-3">
                           <div className="flex items-center gap-3">
@@ -707,14 +698,14 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                               <FileText className="w-5 h-5" />
                             </div>
                             <div>
-                              <h4 className="font-extrabold text-sm text-gray-900">1. Documento d'Identità / Passaporto</h4>
-                              <p className="text-[10px] text-gray-500 font-bold uppercase">Copia fronte/retro in corso di validità</p>
+                              <h4 className="font-extrabold text-sm text-gray-900">1. Photo ID / Passport / UK Driving Licence</h4>
+                              <p className="text-[10px] text-gray-500 font-bold uppercase">Valid government-issued ID copy</p>
                             </div>
                           </div>
                           
                           <label className="px-3.5 py-2 bg-black hover:bg-orange-600 text-white rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer transition-all shrink-0">
-                            Carica File
-                            <input type="file" accept=".pdf,.png,.jpg,.jpeg" className="hidden" onChange={handleDocumentFileUpload('id_card', 'Documento d\'Identità')} />
+                            Upload File
+                            <input type="file" accept=".pdf,.png,.jpg,.jpeg" className="hidden" onChange={handleDocumentFileUpload('id_card', 'Photo ID / Passport')} />
                           </label>
                         </div>
 
@@ -726,17 +717,17 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                               <span className="text-[9px] text-gray-400">({documents.find(d => d.type === 'id_card')?.fileSize})</span>
                             </div>
                             <span className="text-[9px] font-black uppercase bg-green-100 text-green-700 px-2 py-0.5 rounded-md shrink-0">
-                              Pronto
+                              Ready
                             </span>
                           </div>
                         ) : (
                           <p className="text-[11px] text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200 flex items-center gap-1.5 font-bold">
-                            <AlertCircle className="w-4 h-4 shrink-0" /> Documento d'identità in attesa di caricamento
+                            <AlertCircle className="w-4 h-4 shrink-0" /> Photo ID pending upload
                           </p>
                         )}
                       </div>
 
-                      {/* Attestato HACCP */}
+                      {/* Food Hygiene Level 2 */}
                       <div className="p-5 border border-gray-200 rounded-3xl bg-gray-50 hover:border-orange-500/50 transition-all">
                         <div className="flex items-center justify-between gap-4 mb-3">
                           <div className="flex items-center gap-3">
@@ -744,14 +735,14 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                               <ShieldCheck className="w-5 h-5" />
                             </div>
                             <div>
-                              <h4 className="font-extrabold text-sm text-gray-900">2. Attestato Igienico-Sanitario HACCP</h4>
-                              <p className="text-[10px] text-gray-500 font-bold uppercase">Obbligatorio per la vendita di cibo preparato in casa</p>
+                              <h4 className="font-extrabold text-sm text-gray-900">2. Level 2 Food Hygiene &amp; Safety Certificate</h4>
+                              <p className="text-[10px] text-gray-500 font-bold uppercase">Recommended for home food businesses in the UK</p>
                             </div>
                           </div>
 
                           <label className="px-3.5 py-2 bg-black hover:bg-orange-600 text-white rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer transition-all shrink-0">
-                            Carica HACCP
-                            <input type="file" accept=".pdf,.png,.jpg,.jpeg" className="hidden" onChange={handleDocumentFileUpload('haccp_certificate', 'Certificato HACCP')} />
+                            Upload Certificate
+                            <input type="file" accept=".pdf,.png,.jpg,.jpeg" className="hidden" onChange={handleDocumentFileUpload('haccp_certificate', 'Level 2 Food Hygiene Certificate')} />
                           </label>
                         </div>
 
@@ -763,34 +754,34 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                               <span className="text-[9px] text-gray-400">({documents.find(d => d.type === 'haccp_certificate')?.fileSize})</span>
                             </div>
                             <span className="text-[9px] font-black uppercase bg-green-100 text-green-700 px-2 py-0.5 rounded-md shrink-0">
-                              Pronto
+                              Ready
                             </span>
                           </div>
                         ) : (
                           <p className="text-[11px] text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200 flex items-center gap-1.5 font-bold">
-                            <AlertCircle className="w-4 h-4 shrink-0" /> Attestato HACCP in attesa di caricamento
+                            <AlertCircle className="w-4 h-4 shrink-0" /> Food Hygiene certificate pending upload
                           </p>
                         )}
                       </div>
 
-                      {/* 3. SCIA / Autorizzazione IAD e Partita IVA */}
+                      {/* 3. Local Council Registration & Tax Details */}
                       <div className="p-5 bg-gray-50 border border-gray-200 rounded-3xl space-y-4">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div>
                             <h4 className="font-black text-sm text-gray-900">
-                              3. SCIA Sanitaria / IAD &amp; Dati Fiscali (Consigliato)
+                              3. Local Council Food Business Registration &amp; Tax Details (Recommended)
                             </h4>
                             <p className="text-[11px] text-gray-500">
-                              Carica la ricevuta SCIA / Impresa Alimentare Domestica (Reg. CE 852/2004) e indica eventuale Partita IVA.
+                              Upload your UK Local Council Food Business Registration / FSA rating proof and enter your UTR or VAT number if applicable.
                             </p>
                           </div>
                           <label className="px-4 py-2.5 bg-black hover:bg-orange-600 text-white hover:text-black rounded-xl text-[10px] font-black uppercase tracking-wider cursor-pointer transition-colors flex items-center gap-1.5 shrink-0 self-start sm:self-auto">
-                            <Upload className="w-3.5 h-3.5" /> Carica SCIA / IAD
+                            <Upload className="w-3.5 h-3.5" /> Upload Council Proof
                             <input
                               type="file"
                               accept="image/*,.pdf"
                               className="hidden"
-                              onChange={handleDocumentFileUpload('scia_iad', 'Ricevuta SCIA / IAD')}
+                              onChange={handleDocumentFileUpload('scia_iad', 'Local Council Food Business Registration')}
                             />
                           </label>
                         </div>
@@ -801,7 +792,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                               ✓ {documents.find((d) => d.type === 'scia_iad')?.fileName}
                             </span>
                             <span className="text-[10px] font-black text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
-                              Caricato
+                              Uploaded
                             </span>
                           </div>
                         )}
@@ -809,35 +800,35 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label className="block text-[10px] font-black text-gray-500 uppercase tracking-wider mb-1">
-                              Protocollo SCIA / SUAP (opzionale)
+                              Local Council Ref / FSA ID (optional)
                             </label>
                             <input
                               type="text"
                               value={sciaIadProtocol}
                               onChange={(e) => setSciaIadProtocol(sanitizeInputLive(e.target.value, 80))}
-                              placeholder="es. SUAP-PN-2026-00123"
+                              placeholder="e.g. COUNCIL-LDN-2026-00123"
                               className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold outline-none focus:ring-2 focus:ring-orange-500"
                             />
                           </div>
                           <div>
                             <label className="block text-[10px] font-black text-gray-500 uppercase tracking-wider mb-1">
-                              Partita IVA (se già attiva)
+                              UK UTR / VAT Number (if applicable)
                             </label>
                             <input
                               type="text"
                               value={vatNumber}
                               onChange={(e) => setVatNumber(sanitizeInputLive(e.target.value, 32))}
-                              placeholder="es. IT01234567890"
+                              placeholder="e.g. GB123456789"
                               className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold outline-none focus:ring-2 focus:ring-orange-500"
                             />
                           </div>
                         </div>
                       </div>
 
-                      {/* Lista Tutti Documenti Caricati */}
+                      {/* Uploaded Files Summary */}
                       {documents.length > 0 && (
                         <div className="p-4 bg-white border border-gray-200 rounded-3xl space-y-2">
-                          <h5 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Riepilogo File Inoltrati ({documents.length})</h5>
+                          <h5 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Attached Files ({documents.length})</h5>
                           {documents.map(doc => (
                             <div key={doc.id} className="flex items-center justify-between p-2.5 bg-gray-50 rounded-xl text-xs border border-gray-100">
                               <div className="flex items-center gap-2 min-w-0">
@@ -862,22 +853,22 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                            className="w-5 h-5 mt-0.5 accent-orange-600 rounded-md shrink-0"
                          />
                          <label htmlFor="terms-check" className="text-xs font-bold text-gray-800 leading-relaxed cursor-pointer">
-                           Dichiaro che le informazioni fornite sono veritiere, di operare nel rispetto delle norme igienico-sanitarie (Reg. CE 852/2004 e Reg. UE 1169/2011 sugli allergeni), di essere responsabile della preparazione dei piatti e di autorizzare l&apos;Amministratore MESA alla verifica documentale.
+                           I declare that the information provided is accurate, that I operate in compliance with UK Food Standards Agency (FSA) hygiene and 14-allergen regulations, that I am solely responsible for food preparation and safety, and that MESA acts strictly as a technology intermediary.
                          </label>
                       </div>
                    </div>
                 </div>
               )}
 
-              {/* STEP 4: Calendario Disponibilità & Orari */}
+              {/* STEP 4: Availability & Schedule */}
               {step === 4 && (
                 <div className="animate-fade-in text-left space-y-6">
                    <div className="border-b border-gray-100 pb-4">
                      <h3 className="text-xl sm:text-2xl font-black italic tracking-tight text-gray-900 flex items-center gap-2.5">
-                        <CalendarDays className="w-6 h-6 text-orange-600" /> Calendario Disponibilità & Orari
+                        <CalendarDays className="w-6 h-6 text-orange-600" /> Availability &amp; Cooking Hours
                      </h3>
                      <p className="text-xs text-gray-500 font-medium mt-1">
-                       Seleziona i giorni della settimana in cui sei pronto a cucinare e imposta le tue fasce orarie per gli ordini.
+                       Select the days of the week you plan to cook and set your preferred time slots for orders.
                      </p>
                    </div>
 
@@ -885,7 +876,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                    <div className="space-y-3">
                      <div className="flex items-center justify-between flex-wrap gap-2">
                        <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest">
-                         1. Seleziona i Giorni di Attività ({selectedDays.length}/7 Attivi) *
+                         1. Select Active Days ({selectedDays.length}/7 Active) *
                        </label>
                        <div className="flex gap-1.5">
                          <button 
@@ -893,21 +884,21 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                            onClick={() => setPresetDays('all')}
                            className="text-[9px] font-black uppercase px-2.5 py-1 bg-gray-100 hover:bg-orange-100 hover:text-orange-800 text-gray-700 rounded-lg transition-colors"
                          >
-                           Tutti (7/7)
+                           All (7/7)
                          </button>
                          <button 
                            type="button" 
                            onClick={() => setPresetDays('weekdays')}
                            className="text-[9px] font-black uppercase px-2.5 py-1 bg-gray-100 hover:bg-orange-100 hover:text-orange-800 text-gray-700 rounded-lg transition-colors"
                          >
-                           Lun-Ven
+                           Mon–Fri
                          </button>
                          <button 
                            type="button" 
                            onClick={() => setPresetDays('weekend')}
                            className="text-[9px] font-black uppercase px-2.5 py-1 bg-gray-100 hover:bg-orange-100 hover:text-orange-800 text-gray-700 rounded-lg transition-colors"
                          >
-                           Sab-Dom
+                           Sat–Sun
                          </button>
                        </div>
                      </div>
@@ -936,7 +927,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                      </div>
                      {selectedDays.length === 0 && (
                        <p className="text-[11px] text-amber-700 font-bold bg-amber-50 p-2.5 rounded-xl border border-amber-200 flex items-center gap-1.5">
-                         <AlertCircle className="w-4 h-4" /> Seleziona almeno un giorno di operatività per il tuo profilo cuoco.
+                         <AlertCircle className="w-4 h-4" /> Please select at least one active cooking day for your chef profile.
                        </p>
                      )}
                    </div>
@@ -944,7 +935,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                    {/* Time Slots Selector */}
                    <div className="space-y-3 pt-2">
                      <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest">
-                       2. Fasce Orarie Preferite per la Preparazione & Consegna
+                       2. Preferred Time Slots for Preparation &amp; Pickup/Delivery
                      </label>
 
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -981,11 +972,11 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                      {/* Custom Time Range Picker */}
                      <div className="p-4 bg-gray-50 border border-gray-200 rounded-2xl space-y-3">
                        <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest">
-                         Oppure Aggiungi un Orario Personalizzato
+                         Or Add a Custom Time Slot
                        </label>
                        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
                          <div className="flex items-center gap-1.5 bg-white px-3 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-800">
-                           <span>Dalle</span>
+                           <span>From</span>
                            <input 
                              type="time" 
                              value={customSlotStart} 
@@ -994,7 +985,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                            />
                          </div>
                          <div className="flex items-center gap-1.5 bg-white px-3 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-800">
-                           <span>Alle</span>
+                           <span>To</span>
                            <input 
                              type="time" 
                              value={customSlotEnd} 
@@ -1007,7 +998,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                            onClick={handleAddCustomSlot}
                            className="px-4 py-2.5 bg-black hover:bg-orange-600 text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition-all"
                          >
-                           <Plus className="w-3.5 h-3.5" /> Aggiungi
+                           <Plus className="w-3.5 h-3.5" /> Add
                          </button>
                        </div>
                      </div>
@@ -1015,7 +1006,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                      {/* Active Slots Tags */}
                      {selectedSlots.length > 0 && (
                        <div className="flex flex-wrap gap-2 pt-1">
-                         <span className="text-[10px] font-bold text-gray-400 uppercase py-1">Fasce Attive:</span>
+                         <span className="text-[10px] font-bold text-gray-400 uppercase py-1">Active Slots:</span>
                          {selectedSlots.map(slotStr => (
                            <span key={slotStr} className="inline-flex items-center gap-1.5 px-3 py-1 bg-black text-white rounded-xl text-xs font-mono font-bold">
                              <Clock className="w-3 h-3 text-orange-400" /> {slotStr}
@@ -1032,10 +1023,10 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                    <div className="p-5 bg-gray-900 text-white rounded-3xl space-y-3">
                      <div className="flex items-center justify-between border-b border-white/10 pb-2">
                        <span className="text-xs font-black uppercase tracking-wider text-orange-400 flex items-center gap-2">
-                         <Calendar className="w-4 h-4" /> Anteprima Calendario Settimanale
+                         <Calendar className="w-4 h-4" /> Weekly Schedule Preview
                        </span>
                        <span className="text-[10px] font-mono text-gray-400">
-                         {selectedDays.length} Giorni Attivi • {selectedSlots.length} Fasce
+                         {selectedDays.length} Active Days • {selectedSlots.length} Slots
                        </span>
                      </div>
 
@@ -1051,7 +1042,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                                <span>{day.label}</span>
                              </div>
                              <span className={`text-[10px] font-mono ${isActive ? 'text-orange-300 font-bold' : 'text-gray-600'}`}>
-                               {isActive ? (selectedSlots.join(' | ') || 'Aperto') : 'Chiuso'}
+                               {isActive ? (selectedSlots.join(' | ') || 'Open') : 'Closed'}
                              </span>
                            </div>
                          );
@@ -1061,25 +1052,25 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                 </div>
               )}
 
-              {/* STEP 5: Proposta Primo Piatto & Invio */}
+              {/* STEP 5: First Signature Dish & Submit */}
               {step === 5 && (
                 <div className="animate-fade-in text-left space-y-6">
                    <div className="border-b border-gray-100 pb-4">
                      <h3 className="text-xl sm:text-2xl font-black italic tracking-tight text-gray-900 flex items-center gap-2.5">
-                        <Sparkles className="w-6 h-6 text-purple-600" /> Il Tuo Primo Piatto da Pubblicare
+                        <Sparkles className="w-6 h-6 text-purple-600" /> Your First Dish to Publish
                      </h3>
-                     <p className="text-xs text-gray-500 font-medium mt-1">Inserisci la tua specialità principale per il debutto nel catalogo MESA.</p>
+                     <p className="text-xs text-gray-500 font-medium mt-1">Add your signature dish to launch your menu on MESA UK.</p>
                    </div>
 
                    <div className="space-y-4">
                       <div>
-                        <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Nome del Piatto Forte *</label>
+                        <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Signature Dish Name *</label>
                         <input 
                           type="text" 
                           maxLength={TEXT_LIMITS.DISH_NAME}
                           value={proposedDishName} 
                           onChange={(e) => setProposedDishName(sanitizeInputLive(e.target.value, TEXT_LIMITS.DISH_NAME))} 
-                          placeholder="es. Attiéké con Pesce Fritto (Garba Ivoriano)" 
+                          placeholder="e.g. Smoky Party Jollof Rice with Grilled Chicken" 
                           className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-orange-500 font-bold text-sm" 
                           required 
                         />
@@ -1087,35 +1078,35 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Prezzo Proposto (£) *</label>
+                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Proposed Price (£) *</label>
                           <input 
                             type="number" 
                             step="0.50"
                             min="1"
                             value={proposedDishPrice > 0 ? proposedDishPrice : ''} 
                             onChange={(e) => setProposedDishPrice(parseFloat(e.target.value) || 0)} 
-                            placeholder="es. 14.50" 
+                            placeholder="e.g. 14.50" 
                             className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-orange-500 font-mono font-bold text-sm" 
                             required 
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Disponibilità Selezionata</label>
+                          <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Selected Availability</label>
                           <div className="p-3.5 bg-orange-50 border border-orange-200 rounded-2xl text-xs font-bold text-orange-950 flex items-center gap-2">
                             <CalendarDays className="w-4 h-4 text-orange-600 shrink-0" />
-                            <span>{selectedDays.length} giorni/sett. ({selectedSlots.join(', ') || 'Fasce aperte'})</span>
+                            <span>{selectedDays.length} days/wk ({selectedSlots.join(', ') || 'Open slots'})</span>
                           </div>
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Descrizione & Ingredienti Chiave *</label>
+                        <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1.5">Description &amp; Key Ingredients *</label>
                         <textarea 
                           maxLength={TEXT_LIMITS.DISH_DESC}
                           value={proposedDishDesc} 
                           onChange={(e) => setProposedDishDesc(sanitizeInputLive(e.target.value, TEXT_LIMITS.DISH_DESC))} 
-                          placeholder="Descrivi la preparazione, la provenienza degli ingredienti e le particolarità del gusto..." 
+                          placeholder="Describe how you prepare the dish, key ingredients, and flavours..." 
                           rows={3} 
                           className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-orange-500 font-medium text-sm resize-none" 
                           required 
@@ -1126,34 +1117,34 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                         variant="card"
                         value={proposedDishImage}
                         onChange={setProposedDishImage}
-                        label="Foto del Primo Piatto (opzionale)"
-                        helperText="Carica una foto reale del tuo piatto forte o incolla un link immagine."
+                        label="First Dish Photo (optional)"
+                        helperText="Upload a real photo of your dish or paste an image link."
                       />
 
                       <AllergensPicker
                         selected={proposedDishAllergens}
                         onChange={setProposedDishAllergens}
-                        label="Allergeni del Primo Piatto"
-                        helperText="Seleziona rapidamente gli allergeni presenti per informare i clienti in sicurezza."
+                        label="First Dish Allergens (UK 14 Allergens)"
+                        helperText="Select any allergens present in this dish so customers are clearly informed."
                       />
 
                       {/* Summary Box */}
                       <div className="p-5 bg-gray-900 text-white rounded-3xl space-y-3">
                         <div className="flex items-center justify-between text-xs border-b border-white/10 pb-2">
-                          <span className="text-gray-400 font-bold uppercase text-[9px]">Cuoco Candidato</span>
+                          <span className="text-gray-400 font-bold uppercase text-[9px]">Applicant Chef</span>
                           <span className="font-bold text-orange-400">{fullName} ({brandName})</span>
                         </div>
                         <div className="flex items-center justify-between text-xs border-b border-white/10 pb-2">
-                          <span className="text-gray-400 font-bold uppercase text-[9px]">Sede & Contatto</span>
+                          <span className="text-gray-400 font-bold uppercase text-[9px]">Location &amp; Contact</span>
                           <span className="font-bold text-white">{location} • {phone}</span>
                         </div>
                         <div className="flex items-center justify-between text-xs border-b border-white/10 pb-2">
-                          <span className="text-gray-400 font-bold uppercase text-[9px]">Calendario Attivo</span>
-                          <span className="font-bold text-amber-300">{selectedDays.length} giorni/sett. ({selectedSlots.length} fasce orarie)</span>
+                          <span className="text-gray-400 font-bold uppercase text-[9px]">Active Schedule</span>
+                          <span className="font-bold text-amber-300">{selectedDays.length} days/wk ({selectedSlots.length} time slots)</span>
                         </div>
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-gray-400 font-bold uppercase text-[9px]">Documenti Allegati</span>
-                          <span className="font-bold text-green-400">{documents.length} File Pronti per la Revisione</span>
+                          <span className="text-gray-400 font-bold uppercase text-[9px]">Attached Documents</span>
+                          <span className="font-bold text-green-400">{documents.length} Files Ready for Review</span>
                         </div>
                       </div>
                    </div>
@@ -1178,7 +1169,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
               onClick={onClose}
               className="w-full min-h-[48px] px-6 py-3 bg-black text-white font-black uppercase tracking-widest text-xs rounded-2xl hover:bg-orange-600 transition-all shadow-xl"
             >
-              Chiudi e Monitora Candidatura
+              Close &amp; Track Application
             </button>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1190,7 +1181,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                 }}
                 className="min-h-[44px] px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-black uppercase tracking-widest text-xs rounded-2xl transition-colors"
               >
-                {step === 1 ? 'Annulla' : 'Indietro'}
+                {step === 1 ? 'Cancel' : 'Back'}
               </button>
 
               {step < 5 ? (
@@ -1199,7 +1190,7 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                   onClick={handleNextStep}
                   className="flex-1 sm:flex-none min-h-[44px] px-7 py-2.5 bg-black text-white rounded-2xl font-black uppercase tracking-widest text-xs flex items-center justify-center gap-2 hover:bg-orange-600 transition-all shadow-xl active:scale-95"
                 >
-                  <span>Continua ({step}/5)</span>
+                  <span>Continue ({step}/5)</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
               ) : (
@@ -1212,12 +1203,12 @@ export const ChefOnboarding: React.FC<ChefOnboardingProps> = ({
                   {isSubmitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                      <span>Inoltro Candidatura...</span>
+                      <span>Submitting Application...</span>
                     </>
                   ) : (
                     <>
                       <Check className="w-4 h-4 stroke-[3] shrink-0" />
-                      <span>Invia Candidatura Finale</span>
+                      <span>Submit Final Application</span>
                     </>
                   )}
                 </button>

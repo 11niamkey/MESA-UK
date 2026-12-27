@@ -3255,19 +3255,19 @@ function App() {
   const navigateTo = (view: ViewState) => {
     if (view === ViewState.PROFILE && !currentUser) {
       setPendingPostAuthView(ViewState.PROFILE);
-      promptClientAuth("Sblocca la tua area! Accedi o registrati come Cliente o Cuoco.");
+      promptClientAuth('Sign in or sign up as a Customer or Chef to access your area.');
       return;
     }
 
     if (view === ViewState.ORDERS && !currentUser) {
       setPendingPostAuthView(ViewState.ORDERS);
-      promptClientAuth("Accedi o registrati come Cliente per visualizzare o gestire gli ordini.");
+      promptClientAuth('Sign in or sign up as a Customer to view or manage your orders.');
       return;
     }
 
     if (view === ViewState.FAVORITES && !currentUser) {
       setPendingPostAuthView(ViewState.FAVORITES);
-      promptClientAuth("Accedi o registrati come Cliente per visualizzare i tuoi Preferiti.");
+      promptClientAuth('Sign in or sign up as a Customer to view your Favourites.');
       return;
     }
 
@@ -3888,7 +3888,7 @@ function App() {
     }
     if (!currentUser) {
       setPendingBookingPayload({ dish: bookingDish, date, time, deliveryMode, preferences });
-      promptClientAuth("Accedi o registrati come Cliente per completare la prenotazione.");
+      promptClientAuth('Sign in or sign up as a Customer to complete your booking.');
       return;
     }
     if (!requireVerifiedDeliveryAddress(currentUser, deliveryMode)) {
@@ -3990,7 +3990,7 @@ function App() {
 
     if (!currentUser) {
       setPendingCheckoutTotal(total);
-      promptClientAuth("Accedi o registrati come Cliente per confermare l'ordine.");
+      promptClientAuth('Sign in or sign up as a Customer to confirm your order.');
       return;
     }
 
@@ -5364,13 +5364,13 @@ function App() {
             <div className="animate-fade-in py-16 px-6 bg-gray-50 rounded-[2.5rem] border border-gray-200 text-center max-w-xl mx-auto space-y-4">
               <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">Accesso richiesto per gli Ordini</h2>
               <p className="text-sm text-gray-600 font-medium leading-relaxed">
-                Accedi o registrati come Cliente per visualizzare le tue prenotazioni e seguirne lo stato in tempo reale.
+                Sign in or sign up as a Customer to view your orders and track them in real time.
               </p>
               <button
                 type="button"
                 onClick={() => {
                   setPendingPostAuthView(ViewState.ORDERS);
-                  promptClientAuth("Accedi o registrati come Cliente per visualizzare i tuoi ordini.");
+                  promptClientAuth('Sign in or sign up as a Customer to view your orders.');
                 }}
                 className="px-7 py-3.5 bg-orange-600 hover:bg-black text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-lg transition-all active:scale-95"
               >

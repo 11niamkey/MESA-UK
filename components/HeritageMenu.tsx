@@ -93,13 +93,13 @@ export const HeritageMenu: React.FC<HeritageMenuProps> = ({
           <div className="flex-1 text-center md:text-left space-y-2 min-w-0">
             <div className="inline-flex items-center gap-2 bg-orange-600/10 border border-orange-500/20 px-3 py-1 rounded-xl">
               <History className="w-3.5 h-3.5 text-orange-500" />
-              <span className="text-[10px] font-black uppercase tracking-widest text-orange-400">Archivio delle Tradizioni MESA</span>
+              <span className="text-[10px] font-black uppercase tracking-widest text-orange-400">MESA Heritage Archive</span>
             </div>
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-black italic tracking-tight leading-none uppercase whitespace-nowrap truncate text-orange-500">
-              Le Radici del Gusto
+              Roots of Flavour
             </h1>
             <p className="text-xs sm:text-sm text-gray-400 max-w-2xl font-serif italic leading-relaxed line-clamp-2">
-              "In questa sezione riscopri il patrimonio delle cucine locali presenti sulla piattaforma: le tradizioni, gli aneddoti e le storie che compongono l'anima delle ricette di famiglia."
+              "Rediscover the culinary heritage of independent local kitchens on MESA: the traditions, stories, and family recipes behind every dish."
             </p>
           </div>
         </div>
@@ -115,7 +115,7 @@ export const HeritageMenu: React.FC<HeritageMenuProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cerca un aneddoto, una regione o un piatto della memoria..."
+            placeholder="Search a story, region, or traditional dish..."
             className="w-full bg-transparent px-3 py-4 text-xs font-bold outline-none text-gray-800 placeholder-gray-400"
           />
           {searchQuery && (
@@ -123,7 +123,7 @@ export const HeritageMenu: React.FC<HeritageMenuProps> = ({
               onClick={() => setSearchQuery('')}
               className="px-4 text-xs text-gray-400 hover:text-black font-extrabold uppercase"
             >
-              Azzera
+              Reset
             </button>
           )}
         </div>
@@ -150,7 +150,7 @@ export const HeritageMenu: React.FC<HeritageMenuProps> = ({
                 {/* Badge Autenticità dell'Archivio */}
                 <div className="absolute top-4 left-4">
                    <span className="px-3 py-1.5 bg-black/80 backdrop-blur-md rounded-xl text-[8px] font-black uppercase tracking-wider text-orange-400 flex items-center gap-1.5 shadow-xl border border-white/10">
-                     <History className="w-3 h-3 text-orange-500 shrink-0" /> Custodia Storica
+                     <History className="w-3 h-3 text-orange-500 shrink-0" /> Heritage Archive
                    </span>
                 </div>
 
@@ -166,7 +166,7 @@ export const HeritageMenu: React.FC<HeritageMenuProps> = ({
                 <div className="absolute bottom-5 left-6 right-6 text-white text-left">
                    <div className="flex items-center gap-2 mb-1.5">
                       <CountryFlag flag={dish.chefNationality} title={dish.chefData.countryName} size="md" className="drop-shadow" />
-                      <span className="text-[10px] font-black uppercase tracking-widest text-orange-500 font-mono">Ricetta del Cuore</span>
+                      <span className="text-[10px] font-black uppercase tracking-widest text-orange-500 font-mono">Heritage Recipe</span>
                    </div>
                    <h3 className="text-xl sm:text-2xl font-black italic tracking-tighter leading-none font-sans uppercase text-orange-400 truncate">
                       {dish.name}
@@ -181,7 +181,7 @@ export const HeritageMenu: React.FC<HeritageMenuProps> = ({
                 <div className="space-y-4">
                   <div className="flex items-center gap-2.5">
                     <Quote className="w-5 h-5 text-orange-500 shrink-0" />
-                    <span className="text-[9px] font-black uppercase tracking-wider text-orange-600 font-mono">Le Origini / Aneddoto:</span>
+                    <span className="text-[9px] font-black uppercase tracking-wider text-orange-600 font-mono">Origins & Story:</span>
                   </div>
                   
                   <div className="bg-orange-50/50 rounded-2xl p-5 border border-orange-100">
@@ -195,10 +195,10 @@ export const HeritageMenu: React.FC<HeritageMenuProps> = ({
                 <div className="space-y-2 border-t border-gray-100 pt-5">
                   <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-orange-600">
                     <Sparkles className="w-3.5 h-3.5 text-orange-500 shrink-0" /> 
-                    <span>Il Segreto del Cuoco:</span>
+                    <span>Chef&apos;s Secret:</span>
                   </div>
                   <p className="text-xs text-black leading-relaxed">
-                    <strong>Come lo prepara {dish.chefName}:</strong> {dish.storyData.secret}
+                    <strong>How {dish.chefName} prepares it:</strong> {dish.storyData.secret}
                   </p>
                 </div>
 
@@ -206,7 +206,7 @@ export const HeritageMenu: React.FC<HeritageMenuProps> = ({
                 <div className="flex items-start gap-2.5 bg-neutral-50 px-4 py-3 rounded-xl border border-neutral-100 text-[11px] text-black font-medium">
                   <Hourglass className="w-3.5 h-3.5 text-orange-500 shrink-0 mt-0.5" />
                   <span className="leading-snug break-words">
-                    <strong className="font-black text-gray-900">Origine:</strong> {dish.storyData.vintage}
+                    <strong className="font-black text-gray-900">Origin:</strong> {dish.storyData.vintage}
                   </span>
                 </div>
 
@@ -219,11 +219,11 @@ export const HeritageMenu: React.FC<HeritageMenuProps> = ({
                     <div className="flex items-center gap-3">
                       <img src={dish.chefAvatar} className="w-8 h-8 rounded-full border border-orange-200" alt={dish.chefName} />
                       <div className="text-left">
-                        <p className="text-[9px] font-black uppercase tracking-widest text-gray-400 leading-none">Custode Ricetta</p>
+                        <p className="text-[9px] font-black uppercase tracking-widest text-gray-400 leading-none">Recipe Keeper</p>
                         <p className="text-xs font-extrabold text-gray-900 group-hover/chef:text-orange-600 transition-colors">{dish.chefName}</p>
                       </div>
                     </div>
-                    <span className="text-[9px] font-black uppercase tracking-wider text-orange-500 pr-2">Profilo ▸</span>
+                    <span className="text-[9px] font-black uppercase tracking-wider text-orange-500 pr-2">Profile ▸</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -231,7 +231,7 @@ export const HeritageMenu: React.FC<HeritageMenuProps> = ({
                       onClick={() => setSelectedHeritageDish({ chef: dish.chefData, dish })}
                       className="w-full py-3 border-2 border-orange-600 text-orange-600 hover:bg-orange-600 hover:text-black rounded-xl font-black uppercase tracking-widest text-[9px] flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95"
                     >
-                      <Compass className="w-3.5 h-3.5 shrink-0" /> Vivi Rituale AI
+                      <Compass className="w-3.5 h-3.5 shrink-0" /> Explore Story
                     </button>
 
                     {dish.canBook ? (
@@ -239,7 +239,7 @@ export const HeritageMenu: React.FC<HeritageMenuProps> = ({
                         onClick={() => onAddDish(dish)}
                         className="w-full py-3 bg-black hover:bg-orange-600 text-white hover:text-black rounded-xl font-black uppercase tracking-widest text-[9px] flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95"
                       >
-                        <UtensilsCrossed className="w-3.5 h-3.5 shrink-0" /> Ordina Tradizione
+                        <UtensilsCrossed className="w-3.5 h-3.5 shrink-0" /> Order Dish
                       </button>
                     ) : (
                       <div className="space-y-1.5">
@@ -252,7 +252,7 @@ export const HeritageMenu: React.FC<HeritageMenuProps> = ({
                           onClick={() => onAddDish(dish)}
                           className="w-full py-2.5 bg-gray-100 hover:bg-orange-50 text-gray-800 hover:text-orange-700 border border-gray-200 rounded-xl font-black uppercase tracking-widest text-[9px] flex items-center justify-center gap-1.5 transition-all active:scale-95"
                         >
-                          <Info className="w-3.5 h-3.5 shrink-0" /> Scopri la ricetta
+                          <Info className="w-3.5 h-3.5 shrink-0" /> View Recipe
                         </button>
                       </div>
                     )}
@@ -268,15 +268,15 @@ export const HeritageMenu: React.FC<HeritageMenuProps> = ({
           <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
              <Search className="w-8 h-8 text-gray-400 shrink-0" />
           </div>
-          <h3 className="text-xl font-black text-gray-400 mb-2">Nessun capitolo storico trovato</h3>
+          <h3 className="text-xl font-black text-gray-400 mb-2">No heritage stories yet</h3>
           <p className="text-xs text-gray-500 font-medium leading-relaxed">
-            Nessun aneddoto o cibo della memoria corrisponde al criterio cercato. Prova con un'altra parola chiave o sfoglia l'indice completo delle tradizioni.
+            No traditional dishes match your search yet. As independent UK home chefs join MESA UK, their family recipes and culinary stories will appear here.
           </p>
           <button 
             onClick={() => setSearchQuery('')}
             className="mt-6 px-6 py-2.5 bg-black text-white hover:bg-orange-600 hover:text-black transition-colors rounded-xl text-[10px] font-black uppercase tracking-widest"
           >
-            Vedi Tutti i Piatti d'Archivio
+            View All Heritage Dishes
           </button>
         </div>
       )}
@@ -285,14 +285,14 @@ export const HeritageMenu: React.FC<HeritageMenuProps> = ({
       <div className="bg-[#0b0b0b] text-white rounded-[4rem] p-8 md:p-16 text-center relative border border-orange-950/40 overflow-hidden shadow-2xl">
          <div className="absolute top-0 left-0 w-80 h-80 bg-orange-600/10 rounded-full blur-[120px] -ml-40 -mt-40 pointer-events-none"></div>
          <Sparkles className="w-10 h-10 text-orange-500 mx-auto mb-6 shrink-0" />
-         <h3 className="text-2xl sm:text-3xl font-black italic uppercase tracking-tight mb-4 text-orange-500">Insieme per salvaguardare il cibo rionale</h3>
+         <h3 className="text-2xl sm:text-3xl font-black italic uppercase tracking-tight mb-4 text-orange-500">Preserving Authentic Home Cooking</h3>
          <p className="text-gray-400 mb-8 max-w-xl mx-auto font-serif italic text-xs sm:text-sm leading-relaxed">
-           "Ogni ordine effettuato all'interno del Menu delle Radici supporta i cuochi custodi della tradizione locale, consentendo il sostentamento di tecniche culinarie preziose e di filiere sane a km zero."
+           "Every order placed through the Roots Menu supports independent local chefs who keep traditional recipes and authentic culinary craft alive."
          </p>
          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-[10px] text-gray-500 font-medium">
-            <div className="flex items-center gap-1.5"><Globe className="w-4 h-4 text-orange-500" /> Presidio Slow Food Friend</div>
+            <div className="flex items-center gap-1.5"><Globe className="w-4 h-4 text-orange-500" /> World Culinary Traditions</div>
             <div className="hidden sm:block text-neutral-800">•</div>
-            <div className="flex items-center gap-1.5"><ChefHat className="w-4 h-4 text-orange-500" /> Cuochi Nazionali Selezionati</div>
+            <div className="flex items-center gap-1.5"><ChefHat className="w-4 h-4 text-orange-500" /> Independent Local Chefs</div>
          </div>
       </div>
 

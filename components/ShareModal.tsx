@@ -65,21 +65,21 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose, initial
 
   const templates = {
     storefront: {
-      label: "Vetrina",
+      label: 'Storefront',
       icon: <ShoppingCart className="w-4 h-4" />,
       text: (url: string) => contextChefId 
-        ? `Fame di qualcosa di autentico? Scopri la mia vetrina su MESA! Piatti fatti in casa pronti per te. Ordina qui: ${url}`
-        : `Scopri MESA: il nuovo modo di ordinare piatti fatti in casa dai migliori talenti locali! ${url}`
+        ? `Craving authentic homemade food? Discover my kitchen on MESA UK! Freshly cooked dishes ready for you. Order here: ${url}`
+        : `Discover MESA UK: order authentic homemade dishes cooked by independent local home chefs! ${url}`
     },
     tester: {
-      label: "Tester",
+      label: 'Tester',
       icon: <UserPlus className="w-4 h-4" />,
-      text: (url: string) => `Ciao! Sto testando MESA, una nuova app per ordinare piatti fatti in casa da cuochi fantastici. Ti andrebbe di provarla? Link: ${url}`
+      text: (url: string) => `Hi! I'm trying out MESA UK, a new app to order authentic homemade dishes from local chefs. Want to check it out? Link: ${url}`
     },
     partner: {
-      label: "Partner",
+      label: 'Chef Partner',
       icon: <Rocket className="w-4 h-4" />,
-      text: (url: string) => `Ehi, guarda questa nuova piattaforma per cuochi casalinghi. Penso che potresti guadagnare bene condividendo i tuoi piatti! Link: ${url}`
+      text: (url: string) => `Hey, check out MESA UK — a platform for independent home chefs to share their recipes and earn locally! Link: ${url}`
     }
   };
 
@@ -100,12 +100,12 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose, initial
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'MESA - Vetrina Pubblica',
+          title: 'MESA UK - Homemade Dishes',
           text: fullMessage,
           url: customUrl,
         });
       } catch (err) {
-        console.log("Condivisione annullata");
+        console.log('Share cancelled');
       }
     } else {
       handleCopy();
@@ -117,7 +117,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose, initial
     const links = {
       whatsapp: `https://wa.me/?text=${text}`,
       telegram: `https://t.me/share/url?url=${encodeURIComponent(customUrl)}&text=${text}`,
-      email: `mailto:?subject=Invito Progetto MESA&body=${text}`
+      email: `mailto:?subject=Invitation to MESA UK&body=${text}`
     };
     const anchor = document.createElement('a');
     anchor.href = links[platform];
@@ -137,7 +137,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose, initial
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 overflow-hidden" role="dialog" aria-modal="true" aria-label="Condividi MESA">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 overflow-hidden" role="dialog" aria-modal="true" aria-label="Share MESA UK">
       <div className="fixed inset-0 bg-black/95 backdrop-blur-xl animate-fade-in" onClick={onClose} />
       
       <div className="relative bg-white w-full max-w-2xl rounded-[2rem] sm:rounded-[3rem] shadow-2xl overflow-hidden animate-fade-in-up border border-gray-100 flex flex-col md:flex-row max-h-[90dvh]">
@@ -160,25 +160,25 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose, initial
             </div>
             <p className="text-[10px] font-black uppercase tracking-[0.25em] text-orange-500 mb-1 md:mb-2">MESA Access</p>
             <p className="text-[11px] font-bold text-gray-300 leading-snug md:max-w-[180px] md:mx-auto">
-              Inquadra per scoprire e ordinare piatti fatti in casa su MESA
+              Scan to discover and order authentic homemade dishes on MESA UK
             </p>
             <div className="mt-2 md:mt-4">
                <div className={`flex items-center md:justify-center gap-1.5 text-[10px] font-black uppercase tracking-widest ${isLocalhost ? 'text-red-500' : 'text-green-500'}`}>
                   {isLocalhost ? <AlertCircle className="w-3 h-3 shrink-0" /> : <ShieldCheck className="w-3 h-3 shrink-0" />}
-                  {isLocalhost ? 'Ambiente Locale' : 'Link Pubblico'}
+                  {isLocalhost ? 'Local Environment' : 'Public Link'}
                </div>
             </div>
           </div>
         </div>
 
-        {/* Lato Destro: Configurazione Condivisione */}
+        {/* Right Side: Share Configuration */}
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
           <div className="shrink-0 flex justify-between items-center px-5 sm:px-8 pt-5 pb-3 border-b border-gray-100 bg-white">
             <div>
-               <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tighter italic leading-none">Condividi</h2>
-               <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1.5">MESA Share v2.7</p>
+               <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tighter italic leading-none">Share</h2>
+               <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1.5">MESA UK Share</p>
             </div>
-            <button type="button" onClick={onClose} aria-label="Chiudi" className="min-w-[44px] min-h-[44px] p-2.5 text-gray-400 hover:text-black transition-colors rounded-full hover:bg-gray-100 flex items-center justify-center">
+            <button type="button" onClick={onClose} aria-label="Close" className="min-w-[44px] min-h-[44px] p-2.5 text-gray-400 hover:text-black transition-colors rounded-full hover:bg-gray-100 flex items-center justify-center">
               <X className="w-6 h-6" />
             </button>
           </div>
@@ -186,13 +186,13 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose, initial
           <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-8 py-5 space-y-5">
             <div>
               <div className="flex items-center justify-between mb-2.5 px-1">
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">URL Pubblico</p>
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Public URL</p>
                 <button 
                   type="button"
                   onClick={() => setIsEditingLink(!isEditingLink)}
                   className="text-[10px] font-black text-orange-600 uppercase flex items-center gap-1.5 hover:underline min-h-[36px] px-1"
                 >
-                  <Edit2 className="w-3 h-3" /> {isEditingLink ? 'Salva' : 'Modifica'}
+                  <Edit2 className="w-3 h-3" /> {isEditingLink ? 'Save' : 'Edit'}
                 </button>
               </div>
               <div className={`p-3.5 sm:p-4 rounded-2xl border-2 flex items-center gap-3 transition-all ${isEditingLink ? 'border-orange-500 bg-white shadow-xl shadow-orange-50' : 'border-gray-100 bg-gray-50'}`}>
@@ -226,7 +226,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose, initial
             </div>
 
             <div className="bg-gray-50 p-4 sm:p-5 rounded-3xl border border-gray-100 relative">
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Anteprima Messaggio</p>
+              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Message Preview</p>
               <p className="text-[11px] font-bold text-gray-600 leading-relaxed italic">"{fullMessage}"</p>
             </div>
           </div>
@@ -238,7 +238,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose, initial
                 className="w-full min-h-[48px] flex items-center justify-center gap-3 py-3 bg-orange-600 text-black rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-black hover:text-white transition-all shadow-lg active:scale-95 group"
               >
                 <Share2 className="w-4 h-4 group-hover:rotate-12 transition-transform shrink-0" />
-                <span>Condividi Ora</span>
+                <span>Share Now</span>
               </button>
 
               <div className="flex flex-wrap gap-2">
@@ -248,7 +248,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose, initial
                   className={`flex-1 min-w-[120px] min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl font-black uppercase tracking-widest text-[10px] border-2 transition-all ${copied ? 'bg-green-500 text-white border-green-500 shadow-lg' : 'bg-white border-gray-200 text-gray-900 hover:border-orange-200'}`}
                 >
                   {copied ? <Check className="w-4 h-4 shrink-0" /> : <Copy className="w-4 h-4 shrink-0" />}
-                  <span>{copied ? 'Copiato!' : 'Copia Link'}</span>
+                  <span>{copied ? 'Copied!' : 'Copy Link'}</span>
                 </button>
                 <button 
                   type="button"
@@ -257,12 +257,12 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose, initial
                   className="flex-1 min-w-[125px] min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl font-black uppercase tracking-widest text-[10px] border-2 border-gray-900 bg-gray-900 text-white hover:bg-orange-600 hover:border-orange-600 transition-all disabled:opacity-50"
                 >
                   <Download className="w-4 h-4 shrink-0" />
-                  <span>Scarica QR</span>
+                  <span>Download QR</span>
                 </button>
                 <button 
                   type="button"
                   onClick={() => handleSocialShare('whatsapp')}
-                  aria-label="Condividi su WhatsApp"
+                  aria-label="Share on WhatsApp"
                   className="min-w-[48px] min-h-[44px] px-4 py-2.5 bg-green-50 text-green-600 rounded-2xl flex items-center justify-center hover:bg-green-600 hover:text-white transition-all border border-green-100 shadow-sm"
                 >
                   <MessageCircle className="w-5 h-5 shrink-0" />

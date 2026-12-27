@@ -196,9 +196,9 @@ export const AddressGateModal: React.FC<AddressGateModalProps> = ({
   const handleGeolocate = () => {
     setVerificationStatus('checking');
     setTimeout(() => {
-      const pordenone = PORDENONE_COMUNI[0];
-      activateComune(pordenone, 'Pordenone (PN), Centro');
-    }, 600);
+      const london = UK_CITIES[0];
+      activateUkCity(london, 'London, UK');
+    }, 500);
   };
 
   const handleProceed = () => {
@@ -229,15 +229,15 @@ export const AddressGateModal: React.FC<AddressGateModalProps> = ({
             <MapPin className="w-8 h-8 text-black" />
           </div>
           <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest bg-orange-600/15 text-orange-400 border border-orange-500/30 px-3 py-1 rounded-full mb-3">
-            <ShieldCheck className="w-3.5 h-3.5" /> {tr('Zone Attive: Italia (PN) & Regno Unito (UK)', 'Active Areas: United Kingdom (UK) & Italy (PN)')}
+            <ShieldCheck className="w-3.5 h-3.5" /> {tr('Zone Attive: Regno Unito (UK)', 'Active Area: United Kingdom (UK)')}
           </span>
           <h2 className="text-2xl sm:text-3xl font-black italic tracking-tight uppercase">
             {tr('Seleziona la Tua Località', 'Choose Your Location')}
           </h2>
           <p className="text-gray-400 text-xs sm:text-sm mt-1 max-w-md mx-auto">
             {tr(
-              'MESA è attivo nella Provincia di Pordenone (IT) e nel Regno Unito (UK). Inserisci la tua città o codice postale.',
-              'MESA is available across the United Kingdom (UK) and Pordenone (Italy). Enter your city or UK postcode.'
+              'MESA UK è attivo in tutto il Regno Unito. Inserisci la tua città o il tuo UK postcode.',
+              'MESA UK is available across the United Kingdom. Enter your UK city or postcode.'
             )}
           </p>
         </div>
@@ -302,7 +302,7 @@ export const AddressGateModal: React.FC<AddressGateModalProps> = ({
                   className="w-full py-3.5 px-4 bg-white/5 hover:bg-white/10 rounded-2xl border border-white/5 text-[10px] font-bold uppercase tracking-widest text-center flex items-center justify-center gap-2 transition-all hover:scale-[1.01]"
                 >
                   <Navigation className="w-3.5 h-3.5 text-orange-500 animate-pulse" />
-                  Imposta Pordenone (PN) da Posizione Attuale
+                  {tr('Imposta London, UK come Posizione Attuale', 'Set London, UK as Current Location')}
                 </button>
 
                 <div>
@@ -323,45 +323,30 @@ export const AddressGateModal: React.FC<AddressGateModalProps> = ({
                   </div>
                 </div>
 
-                <div>
-                  <p className="text-[9px] font-black uppercase tracking-widest text-gray-400 mb-2">
-                    🇮🇹 {tr('Comuni principali in Provincia di Pordenone:', 'Main Towns in Pordenone (Italy):')}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {FEATURED_PN_COMUNI.map((comuneName) => (
-                      <button
-                        key={comuneName}
-                        onClick={() => handleQuickSelect(comuneName)}
-                        className="py-1.5 px-3 bg-neutral-900 hover:bg-orange-600/20 border border-white/10 hover:border-orange-500/40 rounded-xl text-[10px] font-bold text-gray-200 hover:text-orange-400 transition-all"
-                      >
-                        {comuneName}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
                 <div className="bg-neutral-900/30 rounded-2xl border border-white/5 p-4">
                   <button
+                    type="button"
                     onClick={() => setShowComuniBrowser(!showComuniBrowser)}
                     className="w-full flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-orange-500 hover:text-orange-400 transition-colors"
                   >
-                    <span>Sfoglia Tutti i {PORDENONE_COMUNI.length} Comuni della Provincia di Pordenone</span>
+                    <span>{tr(`Sfoglia Tutte le ${UK_CITIES.length} Città nel Regno Unito`, `Browse All ${UK_CITIES.length} UK Cities`)}</span>
                     {showComuniBrowser ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   </button>
 
                   {showComuniBrowser && (
                     <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-56 overflow-y-auto scrollbar-none pt-1">
-                      {PORDENONE_COMUNI.map((comune) => {
-                        const localChefs = getChefCountForComune(comune.name);
+                      {UK_CITIES.map((city) => {
+                        const localChefs = getChefCountForComune(city.name);
                         return (
                           <button
-                            key={comune.name}
-                            onClick={() => handleQuickSelect(comune.name)}
+                            key={city.name}
+                            type="button"
+                            onClick={() => handleQuickSelectUk(city.name)}
                             className="w-full text-left p-2.5 rounded-xl text-[10px] font-black transition-all border bg-neutral-900/80 border-white/5 hover:border-orange-500/40 text-gray-300 hover:text-white flex items-center justify-between gap-1"
                           >
-                            <span className="truncate">{comune.name}</span>
+                            <span className="truncate">{city.name}</span>
                             <span className="text-[8px] font-mono text-orange-500 shrink-0">
-                              {localChefs > 0 ? `${localChefs} ch.` : comune.zip}
+                              {localChefs > 0 ? `${localChefs} ch.` : city.postcodePrefix}
                             </span>
                           </button>
                         );
@@ -376,7 +361,7 @@ export const AddressGateModal: React.FC<AddressGateModalProps> = ({
               <div className="text-center py-6 space-y-3 animate-pulse bg-neutral-900/20 rounded-2xl border border-white/5">
                 <Compass className="w-10 h-10 text-orange-500 animate-spin mx-auto" />
                 <p className="text-[10px] font-black uppercase tracking-widest text-orange-500">
-                  Verifica copertura nella Provincia di Pordenone...
+                  {tr('Verifica copertura nel Regno Unito...', 'Checking UK coverage...')}
                 </p>
               </div>
             )}
@@ -387,22 +372,22 @@ export const AddressGateModal: React.FC<AddressGateModalProps> = ({
                   <CheckCircle2 className="w-6 h-6 text-green-400 shrink-0 mt-0.5 animate-bounce" />
                   <div>
                     <h4 className="font-extrabold text-sm sm:text-md text-green-400">
-                      MESA è Attivo a {selectedMatch.name}!
+                      {tr(`MESA è Attivo a ${selectedMatch.name}!`, `MESA UK is Active in ${selectedMatch.name}!`)}
                     </h4>
 
                     <p className="text-[11px] sm:text-xs text-gray-300 mt-1 leading-relaxed">
                       {selectedMatch.localChefCount > 0
-                        ? `Copertura confermata! A ${selectedMatch.name} ci sono ${selectedMatch.localChefCount} cuochi attivi direttamente in zona e tutti i ${availableChefs.length} cuochi della Provincia di Pordenone (PN) sono disponibili per consegna o ritiro.`
-                        : `Copertura attiva in tutta la Provincia di Pordenone! Tutti i ${availableChefs.length} cuochi casalinghi della provincia di Pordenone possono servire ${selectedMatch.name} (CAP ${selectedMatch.zip}).`}
+                        ? `Coverage confirmed! There are ${selectedMatch.localChefCount} active local chefs in ${selectedMatch.name} available for delivery or pickup.`
+                        : `Coverage is active in ${selectedMatch.name} (${selectedMatch.zip}). Browse available independent home chefs or apply to be among the first chefs in your area.`}
                     </p>
 
                     <div className="mt-3 bg-black/40 rounded-xl p-3 border border-green-500/10">
                       <div className="flex items-center gap-1.5 text-orange-400 text-[8px] sm:text-[9px] font-black uppercase tracking-widest mb-1.5">
                         <UtensilsCrossed className="w-3.5 h-3.5" />
-                        Zone e Specialità in Provincia di Pordenone:
+                        United Kingdom Coverage & Options:
                       </div>
                       <div className="flex flex-wrap gap-1.5">
-                        {(selectedMatch.zoneExample ? [selectedMatch.zoneExample, 'Frico Friulano', 'Cucine dal Mondo'] : ['Provincia di Pordenone (PN)', 'Consegna a Domicilio', 'Ritiro in Cucina']).map((tag, i) => (
+                        {(selectedMatch.zoneExample ? [selectedMatch.zoneExample, 'World Cuisines', 'Local Pickup & Delivery'] : ['United Kingdom (UK)', 'Home Delivery', 'Kitchen Pickup']).map((tag, i) => (
                           <span
                             key={i}
                             className="text-[10px] font-bold bg-neutral-800 text-white px-2.5 py-1 rounded-lg border border-white/5"
@@ -418,7 +403,7 @@ export const AddressGateModal: React.FC<AddressGateModalProps> = ({
                   onClick={handleProceed}
                   className="w-full py-3.5 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-black font-black uppercase tracking-widest text-[10px] rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95"
                 >
-                  Entra e Ordina in Provincia di Pordenone <ArrowRight className="w-4 h-4" />
+                  Enter & Explore {selectedMatch.name} <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             )}
@@ -428,23 +413,24 @@ export const AddressGateModal: React.FC<AddressGateModalProps> = ({
                 <div className="flex items-start gap-3">
                   <AlertTriangle className="w-5 h-5 text-orange-400 shrink-0 mt-0.5 animate-bounce" />
                   <div>
-                    <h4 className="font-extrabold text-sm text-orange-500">Area fuori dalla Provincia di Pordenone (PN)</h4>
+                    <h4 className="font-extrabold text-sm text-orange-500">Location outside UK coverage</h4>
                     <p className="text-[11px] text-gray-300 mt-1 leading-relaxed">
-                      Al momento tutti i cuochi MESA sono attivi esclusivamente nella <strong>Provincia di Pordenone (PN)</strong>. Seleziona un comune pordenonese qui sotto per esplorare i menu.
+                      MESA UK currently covers the <strong>United Kingdom (UK)</strong>. Select a UK city below to continue.
                     </p>
                   </div>
                 </div>
 
                 <div className="pt-2 border-t border-white/5">
-                  <p className="text-[8px] font-black uppercase tracking-widest text-gray-400 mb-1.5">Comuni in Provincia di Pordenone:</p>
+                  <p className="text-[8px] font-black uppercase tracking-widest text-gray-400 mb-1.5">Popular UK Cities:</p>
                   <div className="flex flex-wrap gap-2">
-                    {['Pordenone', 'Sacile', 'Cordenons', 'Porcia', 'San Vito al Tagliamento', 'Spilimbergo'].map((city) => (
+                    {['London', 'Manchester', 'Birmingham', 'Bristol', 'Leeds', 'Edinburgh'].map((city) => (
                       <button
                         key={city}
-                        onClick={() => handleQuickSelect(city)}
+                        type="button"
+                        onClick={() => handleQuickSelectUk(city)}
                         className="py-1.5 px-3 bg-white/5 hover:bg-white/10 border border-white/5 rounded-lg text-[9px] font-black uppercase tracking-wider text-orange-400 transition-all"
                       >
-                        {city} (PN)
+                        {city}, UK
                       </button>
                     ))}
                   </div>
@@ -464,7 +450,7 @@ export const AddressGateModal: React.FC<AddressGateModalProps> = ({
                 onClick={onClose}
                 className="min-h-[44px] px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-gray-200 font-black uppercase tracking-wider text-[11px] transition-colors"
               >
-                Chiudi
+                {tr('Chiudi', 'Close')}
               </button>
               <button
                 type="button"
@@ -479,7 +465,7 @@ export const AddressGateModal: React.FC<AddressGateModalProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex items-center gap-2 text-[10px] text-gray-400 font-medium min-w-0">
                 <MapPin className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                <span className="truncate">{tr('Attivo in Italia (PN) & Regno Unito (UK)', 'Available in UK & Italy (PN)')}</span>
+                <span className="truncate">{tr('Attivo nel Regno Unito (UK)', 'Available across the United Kingdom (UK)')}</span>
               </div>
               <button
                 type="button"

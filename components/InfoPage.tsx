@@ -100,15 +100,18 @@ export const InfoPage: React.FC<InfoPageProps> = ({
         };
       case ViewState.BECOME_CHEF:
         return {
-          title: "Diventa Chef MESA",
+          title: tr('Diventa Chef MESA', 'Become a MESA Chef'),
           icon: <ChefHat className="w-12 h-12 text-orange-600" />,
           content: (
             <div className="space-y-6">
               <p className="text-xl text-black leading-relaxed font-medium">
-                Trasforma la tua cucina in una fonte di reddito.
+                {tr('Trasforma la tua cucina in una fonte di reddito.', 'Turn your home kitchen into an independent culinary business.')}
               </p>
               <p className="text-black">
-                Sei il re del risotto o la regina delle lasagne nella Provincia di Pordenone (PN)? MESA ti offre gli strumenti per gestire il tuo piccolo business domestico sul territorio pordenonese senza stress, con sincronizzazione diretta con l'Area Amministratore per la verifica e l'attivazione del tuo menu.
+                {tr(
+                  "Condividi le tue ricette autentiche nel Regno Unito (UK). MESA ti offre la vetrina digitale per gestire il tuo menu e ricevere ordini locali, con sincronizzazione diretta con l'Area Amministratore per la verifica e l'attivazione del tuo profilo.",
+                  'Share your authentic recipes across the United Kingdom (UK). MESA gives you the digital storefront to manage your menu and receive local orders, with direct review by our Admin team to activate your independent chef profile.'
+                )}
               </p>
 
               {userApplication && (
@@ -128,41 +131,43 @@ export const InfoPage: React.FC<InfoPageProps> = ({
                       <Clock className="w-4 h-4 text-amber-600" />
                     )}
                     <span>
-                      La tua candidatura ({userApplication.id}):{' '}
+                      {tr('La tua candidatura', 'Your application')} ({userApplication.id}):{' '}
                       {userApplication.status === 'approved'
-                        ? 'Approvata e Attiva'
+                        ? tr('Approvata e Attiva', 'Approved & Active')
                         : userApplication.status === 'rejected'
-                          ? 'Richiede Revisione'
-                          : 'In attesa di valutazione Admin'}
+                          ? tr('Richiede Revisione', 'Needs Revision')
+                          : tr('In attesa di valutazione Admin', 'Pending Admin Review')}
                     </span>
                   </div>
                   {userApplication.adminNotes && (
-                    <p className="text-xs font-medium">Note Admin: {userApplication.adminNotes}</p>
+                    <p className="text-xs font-medium">{tr('Note Admin:', 'Admin Notes:')} {userApplication.adminNotes}</p>
                   )}
                 </div>
               )}
 
               <div className="bg-black text-white p-8 rounded-[2.5rem] mt-8">
-                <h4 className="text-2xl font-black mb-6 text-orange-500">I Vantaggi:</h4>
+                <h4 className="text-2xl font-black mb-6 text-orange-500">{tr('I Vantaggi:', 'Why Cook with MESA:')}</h4>
                 <ul className="space-y-4">
                   <li className="flex items-center gap-3">
-                    <span className="w-6 h-6 bg-orange-600 rounded-full flex items-center justify-center text-black font-bold">1</span>
-                    <span>Libertà totale di orari e menu.</span>
+                    <span className="w-6 h-6 bg-orange-600 rounded-full flex items-center justify-center text-black font-bold shrink-0">1</span>
+                    <span>{tr('Libertà totale di orari, prezzi e menu.', 'Full freedom over your schedule, pricing, and menu.')}</span>
                   </li>
                   <li className="flex items-center gap-3">
-                    <span className="w-6 h-6 bg-orange-600 rounded-full flex items-center justify-center text-black font-bold">2</span>
-                    <span>Commissioni trasparenti e gestione ordini in tempo reale.</span>
+                    <span className="w-6 h-6 bg-orange-600 rounded-full flex items-center justify-center text-black font-bold shrink-0">2</span>
+                    <span>{tr('Commissioni trasparenti e gestione ordini in tempo reale.', 'Transparent fees and real-time order notifications.')}</span>
                   </li>
                   <li className="flex items-center gap-3">
-                    <span className="w-6 h-6 bg-orange-600 rounded-full flex items-center justify-center text-black font-bold">3</span>
-                    <span>Approvazione diretta dall'Area Admin con pubblicazione automatica nel catalogo.</span>
+                    <span className="w-6 h-6 bg-orange-600 rounded-full flex items-center justify-center text-black font-bold shrink-0">3</span>
+                    <span>{tr("Approvazione diretta dall'Area Admin con pubblicazione automatica nel catalogo.", 'Fast Admin review with automatic publication in the MESA UK directory.')}</span>
                   </li>
                 </ul>
                 <button 
                   onClick={onOpenOnboarding}
                   className="w-full mt-8 py-4 bg-orange-600 hover:bg-orange-500 text-black font-black uppercase tracking-widest rounded-2xl transition-all shadow-xl shadow-orange-600/20 active:scale-95"
                 >
-                  {userApplication ? 'Invia / Aggiorna Candidatura Cuoco' : 'Candidati ora (Compila Modulo & Documenti)'}
+                  {userApplication
+                    ? tr('Invia / Aggiorna Candidatura Cuoco', 'Update Chef Application')
+                    : tr('Candidati ora (Compila Modulo & Documenti)', 'Apply Now (Form & UK Documents)')}
                 </button>
               </div>
             </div>

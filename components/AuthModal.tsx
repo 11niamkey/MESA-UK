@@ -11,7 +11,7 @@ import {
   GoogleAuthProvider,
 } from 'firebase/auth';
 import { ImagePickerBox } from './ImagePickerBox';
-import { PORDENONE_COMUNI, findPordenoneComune, isPordenoneLocation, resolvePordenoneZip } from './italianTerritoryData';
+import { UK_CITIES, findUkCity, isUkLocation } from './italianTerritoryData';
 import { sanitizeInputLive, sanitizeText, TEXT_LIMITS } from '../utils/sanitize';
 import { useLanguage } from '../utils/i18n';
 
@@ -83,33 +83,33 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Map Firebase Auth error codes to friendly Italian messages
+  // Map Firebase Auth error codes to friendly messages
   const translateAuthError = (err: unknown): string => {
     const code = (err as { code?: string })?.code || '';
     switch (code) {
       case 'auth/user-not-found':
-        return 'Nessun account trovato con questa email. Registrati per iniziare!';
+        return tr('Nessun account trovato con questa email. Registrati per iniziare!', 'No account found with this email. Sign up to get started!');
       case 'auth/wrong-password':
       case 'auth/invalid-credential':
-        return 'La password inserita non è corretta. Riprova.';
+        return tr('La password inserita non è corretta. Riprova.', 'Incorrect email or password. Please try again.');
       case 'auth/email-already-in-use':
-        return 'Questa email è già registrata su MESA.';
+        return tr('Questa email è già registrata su MESA.', 'This email is already registered on MESA.');
       case 'auth/invalid-email':
-        return 'Indirizzo email non valido. Controlla e riprova.';
+        return tr('Indirizzo email non valido. Controlla e riprova.', 'Invalid email address. Please check and try again.');
       case 'auth/weak-password':
-        return 'Password troppo debole: usa almeno 6 caratteri.';
+        return tr('Password troppo debole: usa almeno 6 caratteri.', 'Password too weak: use at least 6 characters.');
       case 'auth/network-request-failed':
-        return 'Errore di rete. Controlla la connessione e riprova.';
+        return tr('Errore di rete. Controlla la connessione e riprova.', 'Network error. Please check your connection and try again.');
       case 'auth/popup-closed-by-user':
       case 'auth/cancelled-popup-request':
-        return 'Accesso con Google annullato.';
+        return tr('Accesso con Google annullato.', 'Google sign-in was cancelled.');
       case 'auth/account-exists-with-different-credential':
-        return 'Esiste già un account con questa email usando un altro metodo di accesso.';
+        return tr('Esiste già un account con questa email usando un altro metodo di accesso.', 'An account already exists with this email using a different sign-in method.');
       case 'auth/operation-not-allowed':
       case 'auth/admin-restricted-operation':
-        return 'Accesso Email/Password gestito tramite profilo MESA.';
+        return tr('Accesso Email/Password gestito tramite profilo MESA.', 'Email/Password sign-in is managed via your MESA profile.');
       default:
-        return 'Si è verificato un errore. Riprova.';
+        return tr('Si è verificato un errore. Riprova.', 'An error occurred. Please try again.');
     }
   };
 
@@ -123,13 +123,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     return {
       id: `usr-${fbUser.uid.slice(0, 6).toUpperCase()}`,
       authUid: fbUser.uid,
-      name: sanitizeText(fbName.trim() || 'Utente', TEXT_LIMITS.USER_NAME),
+      name: sanitizeText(fbName.trim() || 'User', TEXT_LIMITS.USER_NAME),
       lastName: sanitizeText(fbLastNameParts.join(' ').trim() || 'Mesa', TEXT_LIMITS.USER_NAME),
       email: (fbUser.email || email).trim().toLowerCase(),
       ...(fbUser.photoURL ? { avatarUrl: fbUser.photoURL } : {}),
       role: targetRole === 'admin' ? 'client' : targetRole,
       addresses: [],
-      createdAt: new Date().toLocaleDateString('it-IT'),
+      createdAt: new Date().toLocaleDateString('en-GB'),
     };
   };
 
@@ -213,7 +213,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         // Admin access requires a real Firebase Auth sign-in: no Firestore/default password fallback
         if (role === 'admin' || isAdminEmail(normalizedInputEmail)) {
-          setErrorMsg('Email o password non corrette. Riprova.');
+          setErrorMsg(tr('Email o password non corrette. Riprova.', 'Incorrect email or password. Please try again.'));
           return;
         }
 
@@ -224,7 +224,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         if (match && match.role !== 'admin') {
           const expectedPassword = match.password || 'demo123';
           if (password !== expectedPassword) {
-            setErrorMsg('La password inserita non è corretta. Riprova.');
+            setErrorMsg(tr('La password inserita non è corretta. Riprova.', 'Incorrect password. Please try again.'));
             return;
           }
           onLoginSuccess(match, false);
@@ -239,11 +239,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         if (otherRoleMatch) {
           if (otherRoleMatch.role === 'admin') {
             // Never reveal staff accounts or where the staff login lives.
-            setErrorMsg('Email o password non corrette. Riprova.');
+            setErrorMsg(tr('Email o password non corrette. Riprova.', 'Incorrect email or password. Please try again.'));
             return;
           }
-          const roleLabel = otherRoleMatch.role === 'chef' ? 'Cuoco' : 'Cliente';
-          setErrorMsg(`Questa email è registrata come ${roleLabel}. Seleziona la scheda "${roleLabel}" in alto per accedere.`);
+          const roleLabel = otherRoleMatch.role === 'chef' ? tr('Cuoco', 'Chef') : tr('Cliente', 'Customer');
+          setErrorMsg(
+            tr(
+              `Questa email è registrata come ${roleLabel}. Seleziona la scheda "${roleLabel}" in alto per accedere.`,
+              `This email is registered as a ${roleLabel}. Select the "${roleLabel}" tab above to sign in.`
+            )
+          );
           return;
         }
 
@@ -254,10 +259,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           if (chefMatch) {
             const expectedPassword = chefMatch.password || 'demo123';
             if (password !== expectedPassword) {
-              setErrorMsg('La password inserita non è corretta. Riprova.');
+              setErrorMsg(tr('La password inserita non è corretta. Riprova.', 'Incorrect password. Please try again.'));
               return;
             }
             const nameParts = chefMatch.name.trim().split(' ');
+            const matchedUk = findUkCity(chefMatch.location || '');
             const linkedChefUser: AppUser = {
               id: chefMatch.id.startsWith('chef-') ? chefMatch.id.replace('chef-', '') : `usr-${chefMatch.id}`,
               name: nameParts[0] || chefMatch.name,
@@ -270,12 +276,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 ? [{
                     id: `addr-${chefMatch.id}`,
                     street: chefMatch.location,
-                    city: `${findPordenoneComune(chefMatch.location)?.name || 'Pordenone'} (PN)`,
-                    zip: resolvePordenoneZip(chefMatch.location),
+                    city: matchedUk ? `${matchedUk.name}, UK` : 'London, UK',
+                    zip: matchedUk?.postcodePrefix || 'SW1A 1AA',
                     isVerified: true
                   }]
                 : [],
-              createdAt: new Date().toLocaleDateString('it-IT'),
+              createdAt: new Date().toLocaleDateString('en-GB'),
               password: expectedPassword
             };
             await onRegisterUser(linkedChefUser);
@@ -284,26 +290,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             return;
           }
         }
-        setErrorMsg(`Account ${role === 'chef' ? 'Cuoco' : 'Cliente'} non trovato con questa email. Registrati per iniziare!`);
+        setErrorMsg(
+          tr(
+            `Account ${role === 'chef' ? 'Cuoco' : 'Cliente'} non trovato con questa email. Registrati per iniziare!`,
+            `No ${role === 'chef' ? 'Chef' : 'Customer'} account found with this email. Sign up to get started!`
+          )
+        );
       } else {
         // Registration logic
         if (!normalizedInputEmail || !normalizedInputEmail.includes('@')) {
-          setErrorMsg('Inserisci un indirizzo email valido.');
+          setErrorMsg(tr('Inserisci un indirizzo email valido.', 'Please enter a valid email address.'));
           return;
         }
         if (password.length < 4) {
-          setErrorMsg('La password deve contenere almeno 4 caratteri.');
+          setErrorMsg(tr('La password deve contenere almeno 4 caratteri.', 'Password must be at least 4 characters long.'));
           return;
         }
         if (role === 'chef' && !phone.trim()) {
-          setErrorMsg('Inserisci un numero di telefono / WhatsApp per le verifiche cuoco.');
+          setErrorMsg(tr('Inserisci un numero di telefono / WhatsApp per le verifiche cuoco.', 'Please enter a UK phone / WhatsApp number for chef verification.'));
           return;
         }
-        if (role === 'chef' && (!isPordenoneLocation(city) || (zip.trim() !== '' && !isPordenoneLocation('', zip)))) {
+        if (role === 'chef' && !city.trim() && !isUkLocation(city, zip)) {
           setErrorMsg(
             tr(
-              'Seleziona una località attiva nella Provincia di Pordenone (PN) oppure nel Regno Unito (UK, es. London SW1A 1AA).',
-              'Please enter an active location in the United Kingdom (e.g. London, SW1A 1AA) or Pordenone (Italy).'
+              'Seleziona una città attiva nel Regno Unito (UK, es. London, SW1A 1AA).',
+              'Please select or enter an active city in the United Kingdom (e.g. London, SW1A 1AA).'
             )
           );
           return;
@@ -312,7 +323,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         const existsInUsers = registeredUsers.some(u => u.email.trim().toLowerCase() === normalizedInputEmail);
         const existsInChefs = chefs.some(c => (c.email || '').trim().toLowerCase() === normalizedInputEmail);
         if (existsInUsers || existsInChefs) {
-          setErrorMsg('Questa email è già registrata su MESA.');
+          setErrorMsg(tr('Questa email è già registrata su MESA.', 'This email is already registered on MESA.'));
           return;
         }
 
@@ -338,7 +349,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         const addresses: UserAddress[] = [];
         const cleanStreet = sanitizeText(street, TEXT_LIMITS.ADDRESS_STREET);
         const cleanCity = sanitizeText(city, TEXT_LIMITS.ADDRESS_CITY);
-        const cleanZip = sanitizeText(zip, TEXT_LIMITS.ADDRESS_ZIP).replace(/[^0-9]/g, '');
+        const cleanZip = sanitizeText(zip, TEXT_LIMITS.ADDRESS_ZIP).replace(/[^a-zA-Z0-9\s-]/g, '').toUpperCase().trim();
         if (cleanStreet && cleanCity && cleanZip) {
           addresses.push({
             id: `addr-${Math.random().toString(36).substr(2, 4).toUpperCase()}`,
@@ -354,7 +365,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         const newUser: AppUser = {
           id: generatedId,
           ...(firebaseUid ? { authUid: firebaseUid } : {}),
-          name: sanitizeText(name, TEXT_LIMITS.USER_NAME) || 'Utente',
+          name: sanitizeText(name, TEXT_LIMITS.USER_NAME) || 'User',
           lastName: sanitizeText(lastName, TEXT_LIMITS.USER_NAME) || 'Mesa',
           email: normalizedInputEmail,
           ...(cleanPhone ? { phone: cleanPhone } : {}),
@@ -362,7 +373,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           ...(avatarUrl.trim() ? { avatarUrl: avatarUrl.trim() } : {}),
           role: role === 'admin' ? 'client' : role,
           addresses: addresses,
-          createdAt: new Date().toLocaleDateString('it-IT'),
+          createdAt: new Date().toLocaleDateString('en-GB'),
           ...(firebaseUid ? {} : { password }),
         };
 
@@ -379,7 +390,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const handleGoogleLogin = async () => {
     setErrorMsg('');
     if (!isFirebaseConfigured || !auth) {
-      setErrorMsg('Accesso con Google non disponibile in questa configurazione.');
+      setErrorMsg(tr('Accesso con Google non disponibile in questa configurazione.', 'Google sign-in is not available in this configuration.'));
       return;
     }
     setIsSubmitting(true);
@@ -424,13 +435,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               ? 'bg-neutral-900/90 hover:bg-neutral-800 text-gray-300 hover:text-white border-white/20'
               : 'bg-white/90 hover:bg-gray-100 text-gray-500 hover:text-gray-900 border-gray-200'
           }`}
-          title="Chiudi"
-          aria-label="Chiudi"
+          title={tr('Chiudi', 'Close')}
+          aria-label={tr('Chiudi', 'Close')}
         >
           <X className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
         </button>
 
-        {/* Switch dei Ruoli (solo Cliente/Cuoco: l'accesso Admin vive su un percorso riservato) */}
+        {/* Role Switcher (Customer / Chef only: Admin login lives on a dedicated route) */}
         {role !== 'admin' && (
         <div className="flex border-b border-gray-100 bg-gray-50 pr-14 sm:pr-16 relative shrink-0">
           <button
@@ -444,7 +455,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
              }`}
           >
             <ShoppingBag className="w-4 h-4 shrink-0" />
-            <span>Cliente</span>
+            <span>{tr('Cliente', 'Customer')}</span>
           </button>
           <button
             type="button"
@@ -457,7 +468,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             }`}
           >
             <ChefHat className="w-4 h-4 shrink-0" />
-            <span>Cuoco</span>
+            <span>{tr('Cuoco', 'Chef')}</span>
           </button>
         </div>
         )}
@@ -536,10 +547,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     </div>
                     <div>
                       <p className="text-xs font-black uppercase tracking-wider text-violet-200 leading-snug">
-                        ACCESSO RISERVATO ADMIN
+                        {tr('ACCESSO RISERVATO ADMIN', 'RESTRICTED ADMIN ACCESS')}
                       </p>
                       <p className="text-[10px] font-medium text-gray-300">
-                        Solo login staff autorizzato • Nessuna registrazione pubblica
+                        {tr('Solo login staff autorizzato • Nessuna registrazione pubblica', 'Authorised staff login only • No public registration')}
                       </p>
                     </div>
                   </div>
@@ -560,7 +571,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   className="inline-flex items-center gap-1.5 text-[11px] font-bold text-violet-300 hover:text-white underline w-fit pl-10 transition-colors"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Torna indietro</span>
+                  <span>{tr('Torna indietro', 'Go back')}</span>
                 </button>
               </div>
             )}
@@ -627,7 +638,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <div>
                       <input 
                         type="text" 
-                        placeholder="Nome" 
+                        placeholder={tr('Nome', 'First Name')} 
                         maxLength={TEXT_LIMITS.USER_NAME}
                         value={name} 
                         onChange={e => setName(sanitizeInputLive(e.target.value, TEXT_LIMITS.USER_NAME))} 
@@ -638,7 +649,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <div>
                       <input 
                         type="text" 
-                        placeholder="Cognome" 
+                        placeholder={tr('Cognome', 'Last Name')} 
                         maxLength={TEXT_LIMITS.USER_NAME}
                         value={lastName} 
                         onChange={e => setLastName(sanitizeInputLive(e.target.value, TEXT_LIMITS.USER_NAME))} 
@@ -652,7 +663,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <input 
                         type="text" 
-                        placeholder="Nome Cucina / Brand" 
+                        placeholder={tr('Nome Cucina / Brand', 'Kitchen / Brand Name')} 
                         maxLength={TEXT_LIMITS.BRAND_NAME}
                         value={brandName} 
                         onChange={e => setBrandName(sanitizeInputLive(e.target.value, TEXT_LIMITS.BRAND_NAME))} 
@@ -662,7 +673,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         <Smartphone className="w-4 h-4 text-orange-600 absolute left-4 top-1/2 -translate-y-1/2" />
                         <input 
                           type="tel" 
-                          placeholder="Telefono / WhatsApp *" 
+                          placeholder={tr('Telefono / WhatsApp *', 'UK Phone / WhatsApp *')} 
                           maxLength={TEXT_LIMITS.PHONE}
                           value={phone} 
                           onChange={e => setPhone(sanitizeInputLive(e.target.value, TEXT_LIMITS.PHONE))} 
@@ -678,11 +689,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     compact
                     value={avatarUrl}
                     onChange={setAvatarUrl}
-                    label={role === 'chef' ? 'Foto Profilo Cuoco (consigliata)' : 'Foto Profilo (opzionale)'}
+                    label={role === 'chef' ? tr('Foto Profilo Cuoco (consigliata)', 'Chef Profile Photo (recommended)') : tr('Foto Profilo (opzionale)', 'Profile Photo (optional)')}
                     helperText={
                       role === 'chef'
-                        ? 'Carica una tua foto dal dispositivo o incolla un link per il tuo profilo cuoco.'
-                        : 'Personalizza il tuo account caricando una foto profilo.'
+                        ? tr('Carica una tua foto dal dispositivo o incolla un link per il tuo profilo cuoco.', 'Upload a photo from your device or paste a link for your chef profile.')
+                        : tr('Personalizza il tuo account caricando una foto profilo.', 'Personalise your account by uploading a profile photo.')
                     }
                   />
                 </>
@@ -690,7 +701,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <input 
                 type="email" 
                 autoComplete="email"
-                placeholder={role === 'chef' && mode === 'login' ? 'Email privata del Cuoco' : 'Indirizzo Email'} 
+                placeholder={role === 'chef' && mode === 'login' ? tr('Email privata del Cuoco', 'Chef Email Address') : tr('Indirizzo Email', 'Email Address')} 
                 value={email} 
                 onChange={e => setEmail(e.target.value)} 
                 className="w-full p-4 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-orange-500 outline-none transition-all bg-gray-50 text-sm font-bold placeholder-gray-400" 
@@ -716,19 +727,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </button>
               </div>
 
-              {/* Campi Indirizzo durante la registrazione */}
+              {/* Address fields during registration */}
               {mode === 'register' && role !== 'admin' && (
                 <div className="space-y-3 bg-gray-50/50 p-6 rounded-[2rem] border border-gray-100 mt-4 pt-5">
                   <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
                     <div className="flex items-center gap-1.5">
                       <MapPin className="w-4 h-4 text-orange-600" />
                       <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                        {role === 'chef' ? 'Sede della tua Cucina (Provincia di Pordenone)' : 'Sede del tuo Indirizzo'}
+                        {role === 'chef' ? tr('Sede della tua Cucina (UK)', 'Your Kitchen Location (UK)') : tr('Il tuo Indirizzo (UK)', 'Your Delivery Address (UK)')}
                       </span>
                     </div>
                     {role === 'chef' && (
                       <span className="text-[9px] font-black uppercase tracking-wider bg-orange-100 text-orange-800 px-2.5 py-0.5 rounded-full border border-orange-200">
-                        Competenza: Provincia di Pordenone (PN)
+                        🇬🇧 United Kingdom (UK)
                       </span>
                     )}
                   </div>
@@ -736,24 +747,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   {role === 'chef' && (
                     <div>
                       <label className="block text-[9px] font-black text-gray-500 uppercase tracking-widest mb-1">
-                        Comune della Provincia di Pordenone *
+                        {tr('Città nel Regno Unito *', 'UK City *')}
                       </label>
                       <select
-                        value={findPordenoneComune(city)?.name || ''}
+                        value={findUkCity(city)?.name || ''}
                         onChange={(e) => {
-                          const chosen = PORDENONE_COMUNI.find(c => c.name === e.target.value);
+                          const chosen = UK_CITIES.find(c => c.name === e.target.value);
                           if (chosen) {
-                            setCity(`${chosen.name} (PN)`);
-                            setZip(chosen.zip);
+                            setCity(`${chosen.name}, UK`);
+                            setZip(chosen.postcodePrefix);
                             setErrorMsg('');
                           }
                         }}
                         className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none bg-white text-xs font-bold text-gray-900"
                       >
-                        <option value="">-- Seleziona un comune della Provincia di Pordenone --</option>
-                        {PORDENONE_COMUNI.map(c => (
+                        <option value="">-- Select a UK city --</option>
+                        {UK_CITIES.map(c => (
                           <option key={c.name} value={c.name}>
-                            {c.name} (PN) • CAP {c.zip}
+                            {c.name}, UK • {c.postcodePrefix} ({c.region})
                           </option>
                         ))}
                       </select>
@@ -762,7 +773,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   
                   <input 
                     type="text" 
-                    placeholder="Via e Numero Civico" 
+                    placeholder={tr('Via e Numero Civico', 'Street Address & House Number')} 
                     maxLength={TEXT_LIMITS.ADDRESS_STREET}
                     value={street}
                     onChange={e => setStreet(sanitizeInputLive(e.target.value, TEXT_LIMITS.ADDRESS_STREET))}
@@ -773,7 +784,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <div className="grid grid-cols-2 gap-3">
                     <input 
                       type="text" 
-                      placeholder={role === 'chef' ? 'Comune (es. Pordenone)' : 'Città (es. Pordenone)'} 
+                      placeholder={role === 'chef' ? 'City (e.g. London)' : 'City (e.g. London)'} 
                       maxLength={TEXT_LIMITS.ADDRESS_CITY}
                       value={city}
                       onChange={e => setCity(sanitizeInputLive(e.target.value, TEXT_LIMITS.ADDRESS_CITY))}
@@ -782,18 +793,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     />
                     <input 
                       type="text" 
-                      placeholder="CAP es. 33170" 
+                      placeholder="Postcode (e.g. SW1A 1AA)" 
                       value={zip}
-                      onChange={e => setZip(e.target.value.replace(/[^0-9]/g, '').slice(0, TEXT_LIMITS.ADDRESS_ZIP))}
+                      onChange={e => setZip(e.target.value.replace(/[^a-zA-Z0-9\s-]/g, '').toUpperCase().slice(0, 10))}
                       className="w-full p-3 border border-gray-100 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none transition-all bg-white text-xs font-bold"
-                      maxLength={TEXT_LIMITS.ADDRESS_ZIP}
+                      maxLength={10}
                       required
                     />
                   </div>
                   <p className="text-[9px] text-gray-400 font-bold italic leading-tight mt-1">
                     {role === 'chef'
-                      ? 'Tutti i cuochi MESA operano nella Provincia di Pordenone (PN). La registrazione sarà subito visibile nell\'Area Admin per la convalida.'
-                      : 'L\'indirizzo inserito verrà registrato nell\'Area Admin per la verifica prima degli ordini a domicilio.'}
+                      ? tr('La registrazione sarà subito visibile nell\'Area Admin per la convalida.', 'Your kitchen profile will appear in the MESA UK Admin Area for review and activation.')
+                      : tr('L\'indirizzo inserito verrà salvato sul tuo profilo per consegne e ritiri.', 'Your address will be saved to your profile for local delivery and pickup orders.')}
                   </p>
                 </div>
               )}
@@ -816,7 +827,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 className="mt-3 w-full min-h-[44px] py-3 px-4 bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-800 rounded-2xl text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
               >
                 <Sparkles className="w-4 h-4 text-orange-600 shrink-0" />
-                <span>Oppure compila Candidatura Completa (HACCP & Menu)</span>
+                <span>{tr('Oppure compila Candidatura Completa (HACCP & Menu)', 'Or fill in Full Chef Application (Food Hygiene & Menu)')}</span>
               </button>
             )}
 

@@ -85,7 +85,7 @@ export const ImagePickerBox: React.FC<ImagePickerBoxProps> = ({
   const handleFile = async (file?: File | null) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      setErrorMsg("Seleziona un file immagine valido (JPG, PNG, WEBP).");
+      setErrorMsg('Please select a valid image file (JPG, PNG, WEBP).');
       return;
     }
     setErrorMsg('');
@@ -95,7 +95,7 @@ export const ImagePickerBox: React.FC<ImagePickerBoxProps> = ({
       onChange(compressed);
       setShowUrlInput(false);
     } catch {
-      setErrorMsg("Impossibile elaborare questa foto. Prova un altro file JPG o PNG.");
+      setErrorMsg('Unable to process this photo. Please try another JPG or PNG file.');
     } finally {
       setIsProcessing(false);
     }
@@ -138,7 +138,7 @@ export const ImagePickerBox: React.FC<ImagePickerBoxProps> = ({
             {value ? (
               <img
                 src={value}
-                alt="Anteprima profilo"
+                alt="Profile preview"
                 referrerPolicy="no-referrer"
                 onError={(e) => {
                   if (fallbackImage) {
@@ -172,7 +172,7 @@ export const ImagePickerBox: React.FC<ImagePickerBoxProps> = ({
                 className="px-3.5 py-2 bg-orange-600 hover:bg-black text-white rounded-xl text-[10px] font-black uppercase tracking-wider cursor-pointer shadow-sm transition-all flex items-center gap-1.5 disabled:opacity-50"
               >
                 <Upload className="w-3.5 h-3.5" />
-                <span>{value ? 'Cambia Foto' : 'Carica Foto'}</span>
+                <span>{value ? 'Change Photo' : 'Upload Photo'}</span>
               </button>
 
               <button
@@ -181,7 +181,7 @@ export const ImagePickerBox: React.FC<ImagePickerBoxProps> = ({
                 className="px-3 py-2 bg-white border border-gray-200 hover:border-orange-500 text-gray-700 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition-all"
               >
                 <Link2 className="w-3.5 h-3.5" />
-                <span>Link URL</span>
+                <span>Image URL</span>
               </button>
 
               {allowRemove && value && (
@@ -194,14 +194,14 @@ export const ImagePickerBox: React.FC<ImagePickerBoxProps> = ({
                   className="px-2.5 py-2 text-red-600 hover:bg-red-50 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition-all"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Rimuovi</span>
+                  <span>Remove</span>
                 </button>
               )}
             </div>
 
             {isInline && (
               <p className="text-[10px] font-bold text-green-700">
-                Foto ottimizzata · {formatDataUrlKb(value)}
+                Optimised photo · {formatDataUrlKb(value)}
               </p>
             )}
           </div>
@@ -221,7 +221,7 @@ export const ImagePickerBox: React.FC<ImagePickerBoxProps> = ({
         {showUrlInput && (
           <input
             type="url"
-            placeholder="https://... incolla il link diretto di una foto"
+            placeholder="https://... paste a direct image URL"
             value={isInline ? '' : value}
             onChange={(e) => {
               setErrorMsg('');
@@ -268,7 +268,7 @@ export const ImagePickerBox: React.FC<ImagePickerBoxProps> = ({
         {value ? (
           <img
             src={value}
-            alt="Anteprima"
+            alt="Preview"
             referrerPolicy="no-referrer"
             onError={(e) => {
               if (fallbackImage) {
@@ -281,21 +281,21 @@ export const ImagePickerBox: React.FC<ImagePickerBoxProps> = ({
           <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 gap-2 p-4 text-center">
             <ImagePlus className="w-9 h-9" />
             <p className="text-xs font-bold">
-              {helperText || 'Trascina qui la foto o tocca per caricarla dal dispositivo'}
+              {helperText || 'Drag a photo here or tap to upload from your device'}
             </p>
           </div>
         )}
         {value && (
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/45 transition-colors flex items-center justify-center">
             <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white text-black text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl flex items-center gap-1.5">
-              <ImagePlus className="w-4 h-4" /> Cambia foto
+              <ImagePlus className="w-4 h-4" /> Change photo
             </span>
           </div>
         )}
         {isProcessing && (
           <div className="absolute inset-0 bg-white/85 flex flex-col items-center justify-center gap-2 text-orange-600">
             <Loader2 className="w-7 h-7 animate-spin" />
-            <span className="text-[10px] font-black uppercase tracking-widest">Ottimizzo la foto…</span>
+            <span className="text-[10px] font-black uppercase tracking-widest">Optimising photo…</span>
           </div>
         )}
       </div>
@@ -313,7 +313,7 @@ export const ImagePickerBox: React.FC<ImagePickerBoxProps> = ({
 
       <div className="flex items-center justify-between gap-2 text-[10px] font-bold text-gray-400">
         <span>
-          {isInline ? `Foto caricata · ${formatDataUrlKb(value)}` : value ? 'Foto da link' : 'Nessuna foto'}
+          {isInline ? `Uploaded photo · ${formatDataUrlKb(value)}` : value ? 'Linked photo' : 'No photo'}
         </span>
         <div className="flex items-center gap-3">
           <button
@@ -321,7 +321,7 @@ export const ImagePickerBox: React.FC<ImagePickerBoxProps> = ({
             onClick={() => setShowUrlInput((prev) => !prev)}
             className="flex items-center gap-1 hover:text-orange-600 uppercase tracking-widest font-black"
           >
-            <Link2 className="w-3.5 h-3.5" /> Link URL
+            <Link2 className="w-3.5 h-3.5" /> Image URL
           </button>
           {allowRemove && value && (
             <button
@@ -329,7 +329,7 @@ export const ImagePickerBox: React.FC<ImagePickerBoxProps> = ({
               onClick={() => onChange('')}
               className="hover:text-red-600 uppercase tracking-widest font-black"
             >
-              Rimuovi
+              Remove
             </button>
           )}
         </div>

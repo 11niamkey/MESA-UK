@@ -117,8 +117,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-white shrink-0" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <h2 className="text-sm sm:text-base font-black uppercase tracking-tight text-white leading-tight truncate">
+                <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                  <h2 className="text-sm sm:text-[15px] font-black uppercase tracking-tight text-white leading-tight whitespace-nowrap">
                     {tr('AREA CLIENTE', 'CUSTOMER AREA')}
                   </h2>
                   <span className="px-2 py-0.5 rounded-full bg-black text-orange-400 text-[8.5px] font-black uppercase tracking-widest shrink-0">
@@ -144,8 +144,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <ChefHat className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-200 shrink-0" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <h2 className="text-sm sm:text-base font-black uppercase tracking-tight text-white leading-tight truncate">
+                <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                  <h2 className="text-sm sm:text-[15px] font-black uppercase tracking-tight text-white leading-tight whitespace-nowrap">
                     {tr('AREA CUOCO', 'CHEF AREA')}
                   </h2>
                   <span className="px-2 py-0.5 rounded-full bg-emerald-300 text-emerald-950 text-[8.5px] font-black uppercase tracking-widest shrink-0">
@@ -206,7 +206,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             >
               <ShieldCheck className="w-3.5 h-3.5 text-violet-400 shrink-0" />
               <Lock className="w-3 h-3 text-violet-300 shrink-0" />
-              <span>Area Admin (Solo Staff)</span>
+              <span>{tr('Area Admin (Solo Staff)', 'Admin Area (Staff Only)')}</span>
             </button>
           </motion.div>
         )}
