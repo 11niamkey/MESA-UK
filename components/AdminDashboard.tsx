@@ -17,7 +17,7 @@ import { AdminDishesPanel } from './AdminDishesPanel';
 import { AdminAccountingPanel } from './AdminAccountingPanel';
 import { ImagePickerBox } from './ImagePickerBox';
 import { AllergensPicker, AllergensRow } from './Allergens';
-import { PORDENONE_COMUNI, findPordenoneComune, isPordenoneLocation } from './italianTerritoryData';
+import { UK_CITIES, findUkCity, isPordenoneLocation } from './italianTerritoryData';
 import { ConfirmDeleteOrdersModal } from './ConfirmDeleteOrdersModal';
 import { getOrderPaymentInfo, isConcludedOrder, OrderDeleteResult } from '../utils/orderUtils';
 import { isRealApprovedChef } from '../utils/chefUtils';
@@ -520,44 +520,44 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const ADMIN_PAGE_META: Record<AdminTabKey, { title: string; subtitle: string }> = {
     orders: {
-      title: 'Monitoraggio Ordini',
-      subtitle: 'Controlla, aggiorna e gestisci tutti gli ordini in tempo reale.',
+      title: tr('Monitoraggio Ordini', 'Order Monitoring (UK)'),
+      subtitle: tr('Controlla, aggiorna e gestisci tutti gli ordini in tempo reale.', 'Track, update, and manage all MESA UK orders in real time.'),
     },
     'club-chefs': {
-      title: 'Abbonamenti Cuochi (MESA Club)',
-      subtitle: 'Cuochi abbonati, ricavi ricorrenti e notifiche live sui piani.',
+      title: tr('Abbonamenti Cuochi (MESA Club)', 'Chef Subscriptions (MESA Club UK)'),
+      subtitle: tr('Cuochi abbonati, ricavi ricorrenti e notifiche live sui piani.', 'Subscribed UK chefs, recurring revenue (£), and live plan alerts.'),
     },
     applications: {
-      title: 'Candidature & Verifiche Cuochi',
-      subtitle: 'Valuta documenti HACCP, foto e attiva i nuovi cuochi partner.',
+      title: tr('Candidature & Verifiche Cuochi', 'Chef Applications & Review'),
+      subtitle: tr('Valuta documenti e attiva i nuovi cuochi partner.', 'Review Local Council / Food Hygiene declarations and approve UK chefs.'),
     },
     accounting: {
-      title: 'Contabilità & Pagamenti',
-      subtitle: 'Incassi, commissioni, Stripe Test/Live e pagamenti diretti.',
+      title: tr('Contabilità & Pagamenti', 'Accounting & Payments (£)'),
+      subtitle: tr('Incassi, commissioni, Stripe Test/Live e pagamenti diretti.', 'Revenue, platform commissions, Stripe Test/Live, and direct payments.'),
     },
     chefs: {
-      title: 'Cuochi Attivi nel Catalogo',
-      subtitle: 'Anagrafica, stato cucina, piano attivo e contatti dei cuochi.',
+      title: tr('Cuochi Attivi nel Catalogo', 'Active UK Chefs in Catalog'),
+      subtitle: tr('Anagrafica, stato cucina, piano attivo e contatti dei cuochi.', 'Profiles, kitchen status, active plan, and UK chef contact details.'),
     },
     dishes: {
-      title: 'Piatti & Menu',
-      subtitle: 'Gestisci piatti, prezzi, allergeni e disponibilità del catalogo.',
+      title: tr('Piatti & Menu', 'Dishes & Menu'),
+      subtitle: tr('Gestisci piatti, prezzi, allergeni e disponibilità del catalogo.', 'Manage dishes, £ pricing, UK FSA allergens, and availability.'),
     },
     users: {
-      title: 'Utenti, Indirizzi & Regole Piani',
-      subtitle: 'Convalida indirizzi, gestisci utenti e regola la modalità Beta aperta.',
+      title: tr('Utenti, Indirizzi & Regole Piani', 'Users, Addresses & Plan Rules'),
+      subtitle: tr('Convalida indirizzi, gestisci utenti e regola la modalità Beta aperta.', 'Verify UK addresses, manage users, and configure Open Beta mode.'),
     },
     reviews: {
-      title: 'Recensioni Verificate',
-      subtitle: 'Modera e controlla le valutazioni lasciate dai clienti.',
+      title: tr('Recensioni Verificate', 'Verified Reviews'),
+      subtitle: tr('Modera e controlla le valutazioni lasciate dai clienti.', 'Moderate and review customer feedback on completed orders.'),
     },
     'qr-share': {
-      title: 'QR Code & Condivisione MESA',
-      subtitle: 'Scarica e condividi il QR Code ufficiale della piattaforma.',
+      title: tr('QR Code & Condivisione MESA', 'MESA UK QR Code & Sharing'),
+      subtitle: tr('Scarica e condividi il QR Code ufficiale della piattaforma.', 'Download and share the official MESA UK QR Code.'),
     },
     cockpit: {
-      title: 'Cockpit Strategico & AI',
-      subtitle: 'Analisi AI, prontezza lancio e indicatori di crescita.',
+      title: tr('Cockpit Strategico & AI', 'Strategic & AI Cockpit'),
+      subtitle: tr('Analisi AI, prontezza lancio e indicatori di crescita.', 'Launch readiness, UK growth metrics, and AI insights.'),
     },
   };
 
@@ -659,7 +659,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-900 text-[10px] font-black uppercase tracking-widest">
-              {tr('Area Admin', 'Admin Area')}
+              🇬🇧 {tr('Area Admin MESA UK', 'MESA UK • Admin Area')}
             </span>
             {sectionAlerts.length > 0 && (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-black uppercase tracking-wider">
@@ -814,7 +814,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         {/* Gruppo 2: Catalogo, Utenti & Strumenti */}
         <div className="space-y-2 pt-3 border-t border-gray-100">
           <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-1">
-            Catalogo, Utenti &amp; Strumenti
+            {tr('Catalogo, Utenti & Strumenti', 'Catalog, Users & Tools')}
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -827,7 +827,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <ChefHat className="w-3.5 h-3.5 shrink-0" />
-              <span>Cuochi ({chefs.length})</span>
+              <span>{tr('Cuochi', 'Chefs')} ({chefs.length})</span>
               {pausedChefsCount > 0 && (
                 <span className="px-1.5 py-0.5 text-[9px] bg-amber-400 text-black rounded-full font-black">
                   {pausedChefsCount}
@@ -845,7 +845,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <UtensilsCrossed className="w-3.5 h-3.5 shrink-0" />
-              <span>Piatti &amp; Menu ({allDishes.length})</span>
+              <span>{tr('Piatti & Menu', 'Dishes & Menu')} ({allDishes.length})</span>
             </button>
 
             <button
@@ -858,7 +858,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <Users className="w-3.5 h-3.5 shrink-0" />
-              <span>Utenti &amp; Piani ({registeredUsers.length})</span>
+              <span>{tr('Utenti & Piani', 'Users & Plans')} ({registeredUsers.length})</span>
               {unverifiedAddressesCount > 0 && (
                 <span className="px-1.5 py-0.5 text-[9px] bg-blue-600 text-white rounded-full font-black">
                   {unverifiedAddressesCount}
@@ -876,7 +876,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <Star className="w-3.5 h-3.5 shrink-0" />
-              <span>Recensioni ({reviews.length})</span>
+              <span>{tr('Recensioni', 'Reviews')} ({reviews.length})</span>
             </button>
 
             <button
@@ -889,7 +889,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <QrCode className="w-3.5 h-3.5 shrink-0" />
-              <span>QR Code MESA</span>
+              <span>MESA UK QR Code</span>
             </button>
 
             <button
@@ -902,7 +902,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <BarChart3 className="w-3.5 h-3.5 shrink-0" />
-              <span>Cockpit AI</span>
+              <span>{tr('Cockpit AI', 'AI Cockpit')}</span>
             </button>
           </div>
         </div>
@@ -2058,7 +2058,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </p>
             </div>
             <span className="bg-orange-100 text-orange-800 text-[10px] font-black px-4 py-2 rounded-2xl border border-orange-200 uppercase tracking-widest shrink-0 self-start sm:self-auto">
-              Area di Competenza: Provincia di Pordenone (PN)
+              {tr('Area di Competenza: Regno Unito (UK)', 'Operating Territory: United Kingdom (UK)')}
             </span>
           </div>
 
@@ -2285,23 +2285,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                         <div className="space-y-2">
                           <label className="block text-[9px] font-black text-gray-400 uppercase tracking-widest">
-                            Indirizzo Sede Cucina (Provincia di Pordenone - PN)
+                            {tr('Indirizzo Sede Cucina (Regno Unito - UK)', 'Kitchen Location (United Kingdom - UK)')}
                           </label>
                           <select
-                            value={findPordenoneComune(editLocation)?.name || ''}
+                            value={findUkCity(editLocation)?.name || ''}
                             onChange={(e) => {
-                              const chosen = PORDENONE_COMUNI.find(c => c.name === e.target.value);
+                              const chosen = UK_CITIES.find(c => c.name === e.target.value);
                               if (chosen) {
-                                setEditLocation(`${chosen.name} (PN), Centro`);
+                                setEditLocation(`${chosen.name}, UK (${chosen.postcodePrefix})`);
                                 setEditChefError('');
                               }
                             }}
                             className="w-full p-2.5 border border-gray-200 rounded-xl bg-gray-50 text-xs font-bold"
                           >
-                            <option value="">-- Imposta comune Provincia di Pordenone --</option>
-                            {PORDENONE_COMUNI.map(c => (
+                            <option value="">-- Select UK City --</option>
+                            {UK_CITIES.map(c => (
                               <option key={c.name} value={c.name}>
-                                {c.name} (PN) • CAP {c.zip}
+                                {c.name} ({c.postcodePrefix})
                               </option>
                             ))}
                           </select>
@@ -2312,7 +2312,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               setEditLocation(e.target.value);
                               if (editChefError) setEditChefError('');
                             }}
-                            placeholder="es. Pordenone (PN), Centro"
+                            placeholder="e.g. London, UK (SW1A 1AA)"
                             className="w-full p-2.5 border border-gray-200 rounded-xl bg-gray-50 text-xs font-black"
                           />
                           {editChefError && (
