@@ -24,7 +24,7 @@ import { OrderTracking } from './components/OrderTracking';
 import { OrderReviewModal, ReviewSubmissionPayload } from './components/OrderReviewModal';
 import { ShareModal } from './components/ShareModal';
 import { AdminDashboard } from './components/AdminDashboard';
-import { ADMIN_EMAIL } from './adminConfig';
+import { ADMIN_EMAIL, isAdminEmail } from './adminConfig';
 
 // Hidden staff entry point. The admin login is NOT linked anywhere in the UI:
 // it opens only when this exact path is visited (e.g. https://mesa-food.web.app/mesa-staff).
@@ -762,7 +762,7 @@ function App() {
       setFirebaseAuthUser({ uid: fbUser.uid, email: normalized });
 
       if (!normalized || currentUserRef.current) return;
-      if (normalized === ADMIN_EMAIL) {
+      if (isAdminEmail(normalized)) {
         const storedAdmin = registeredUsersRef.current.find(u => u.id === 'usr-admin');
         setCurrentUser({
           ...(storedAdmin || {
@@ -1133,7 +1133,7 @@ function App() {
     const fbEmail = firebaseAuthUser.email;
     const activeUserSnapshot = currentUserRef.current;
     const isAdminSession =
-      activeUserSnapshot?.role === 'admin' || fbEmail === ADMIN_EMAIL;
+      activeUserSnapshot?.role === 'admin' || isAdminEmail(fbEmail);
     const isChefSession = activeUserSnapshot?.role === 'chef';
 
     const unsubs: Array<() => void> = [];

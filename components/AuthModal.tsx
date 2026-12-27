@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { X, User, ChefHat, ShieldCheck, MapPin, Eye, EyeOff, Smartphone, Sparkles, ShoppingBag, Lock, ArrowLeft } from 'lucide-react';
 import { AppUser, UserAddress, Chef } from '../types';
 import { auth, db, isFirebaseConfigured } from '../firebase';
-import { ADMIN_EMAIL } from '../adminConfig';
+import { ADMIN_EMAIL, isAdminEmail } from '../adminConfig';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import {
   signInWithEmailAndPassword,
@@ -175,11 +175,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           try {
             const cred = await signInWithEmailAndPassword(auth, normalizedInputEmail, password);
             const credEmail = (cred.user.email || normalizedInputEmail).trim().toLowerCase();
-            if (credEmail === ADMIN_EMAIL) {
+            if (isAdminEmail(credEmail)) {
               // Staff account: verified by Firebase Auth only, never stores a password in Firestore
               const storedAdmin = registeredUsers.find(u => u.id === 'usr-admin');
               const { password: _ignored, ...base } = { ...buildUserFromFirebase(cred.user, 'client'), ...(storedAdmin || {}) };
-              const adminUser: AppUser = { ...base, id: 'usr-admin', authUid: cred.user.uid, email: ADMIN_EMAIL, role: 'admin' };
+              const adminUser: AppUser = { ...base, id: 'usr-admin', authUid: cred.user.uid, email: credEmail, role: 'admin' };
               await onRegisterUser(adminUser);
               onLoginSuccess(adminUser, false);
               onClose();
@@ -212,7 +212,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         }
 
         // Admin access requires a real Firebase Auth sign-in: no Firestore/default password fallback
-        if (role === 'admin' || normalizedInputEmail === ADMIN_EMAIL) {
+        if (role === 'admin' || isAdminEmail(normalizedInputEmail)) {
           setErrorMsg('Email o password non corrette. Riprova.');
           return;
         }
