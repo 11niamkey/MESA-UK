@@ -1,10 +1,10 @@
 {
-  "projectId": "",
-  "appId": "",
-  "apiKey": "",
-  "authDomain": "",
+  "projectId": "mesa-uk",
+  "appId": "1:569602127971:web:ef905dc9f8f5b9172d6056",
+  "apiKey": "AIzaSyBgsMfN2cHHQjrlrGLPyraOm20wk2pdSmU",
+  "authDomain": "mesa-uk.firebaseapp.com",
   "firestoreDatabaseId": "(default)",
-  "storageBucket": "",
-  "messagingSenderId": "",
-  "measurementId": ""
+  "storageBucket": "mesa-uk.firebasestorage.app",
+  "messagingSenderId": "569602127971",
+  "measurementId": "G-JFD787VZVS"
 }
