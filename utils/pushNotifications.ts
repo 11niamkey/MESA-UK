@@ -5,7 +5,9 @@ import { AppUser } from '../types';
 
 const LOCAL_TOKEN_STORAGE_KEY = 'mesa_uk_fcm_push_token_v1';
 const LOCAL_TOKEN_DOC_ID_KEY = 'mesa_uk_fcm_push_doc_id_v1';
-const DEFAULT_MESA_UK_VAPID_KEY = '';
+// Public Web Push (VAPID) key for Firebase project MESA UK (mesa-uk)
+const DEFAULT_MESA_UK_VAPID_KEY =
+  'BJi5DknbhKMZi7Ta_y6v1ByBvej0jrkeNqZcqnjBYMpdNjT024HTsOSrGcTwkkN0YznLYYPdd8dPqSGYS_VpXo8';
 
 export interface PushSupportInfo {
   supported: boolean;
