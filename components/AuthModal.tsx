@@ -11,6 +11,7 @@ import {
   GoogleAuthProvider,
 } from 'firebase/auth';
 import { ImagePickerBox } from './ImagePickerBox';
+import { LegalConsentModal, MESA_LEGAL_POLICY_VERSION } from './LegalConsentModal';
 import { UK_CITIES, findUkCity, isUkLocation } from './italianTerritoryData';
 import { sanitizeInputLive, sanitizeText, TEXT_LIMITS } from '../utils/sanitize';
 import { useLanguage } from '../utils/i18n';
@@ -57,6 +58,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [liabilityAccepted, setLiabilityAccepted] = useState(false);
+  const [chefIndependentAccepted, setChefIndependentAccepted] = useState(false);
+  const [isLegalModalOpen, setIsLegalModalOpen] = useState(false);
   const scrollBodyRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -72,6 +77,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       }
       setErrorMsg('');
       setIsSubmitting(false);
+      setPrivacyAccepted(false);
+      setLiabilityAccepted(false);
+      setChefIndependentAccepted(false);
     }
   }, [isOpen, initialRole]);
 
@@ -319,6 +327,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           );
           return;
         }
+        if (!privacyAccepted || !liabilityAccepted || (role === 'chef' && !chefIndependentAccepted)) {
+          setErrorMsg(
+            role === 'chef'
+              ? 'To register as a Chef, please accept all mandatory Privacy, MESA intermediary disclaimer, and independent Chef responsibility declarations.'
+              : 'To register on MESA UK, please accept the Privacy Notice and MESA Liability Disclaimer.'
+          );
+          return;
+        }
 
         const existsInUsers = registeredUsers.some(u => u.email.trim().toLowerCase() === normalizedInputEmail);
         const existsInChefs = chefs.some(c => (c.email || '').trim().toLowerCase() === normalizedInputEmail);
@@ -374,6 +390,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           role: role === 'admin' ? 'client' : role,
           addresses: addresses,
           createdAt: new Date().toLocaleDateString('en-GB'),
+          legalConsents: {
+            privacyAccepted: true,
+            termsLiabilityAccepted: true,
+            ...(role === 'chef' ? { chefIndependentAccepted: true } : {}),
+            acceptedAt: new Date().toISOString(),
+            policyVersion: MESA_LEGAL_POLICY_VERSION,
+          },
           ...(firebaseUid ? {} : { password }),
         };
 
@@ -389,6 +412,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const handleGoogleLogin = async () => {
     setErrorMsg('');
+    if (mode === 'register' && role !== 'admin' && (!privacyAccepted || !liabilityAccepted || (role === 'chef' && !chefIndependentAccepted))) {
+      setErrorMsg(
+        role === 'chef'
+          ? 'Before signing up with Google, please accept the Privacy Notice, MESA intermediary disclaimer, and independent Chef responsibility declaration.'
+          : 'Before signing up with Google, please accept the Privacy Notice and MESA Liability Disclaimer.'
+      );
+      return;
+    }
     if (!isFirebaseConfigured || !auth) {
       setErrorMsg(tr('Accesso con Google non disponibile in questa configurazione.', 'Google sign-in is not available in this configuration.'));
       return;
@@ -402,7 +433,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       let isNew = false;
       if (!user) {
         const targetRole = role === 'admin' ? 'client' : role;
-        user = buildUserFromFirebase(cred.user, targetRole);
+        user = {
+          ...buildUserFromFirebase(cred.user, targetRole),
+          ...(mode === 'register'
+            ? {
+                legalConsents: {
+                  privacyAccepted: true,
+                  termsLiabilityAccepted: true,
+                  ...(targetRole === 'chef' ? { chefIndependentAccepted: true } : {}),
+                  acceptedAt: new Date().toISOString(),
+                  policyVersion: MESA_LEGAL_POLICY_VERSION,
+                },
+              }
+            : {}),
+        };
         isNew = true;
         await onRegisterUser(user);
       } else if (user.authUid !== cred.user.uid) {
@@ -809,6 +853,72 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
               )}
 
+              {/* Mandatory Privacy & Liability Consent Box */}
+              {mode === 'register' && role !== 'admin' && (
+                <div className="space-y-2.5 bg-orange-50/70 border border-orange-200 rounded-2xl p-4 text-left">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-orange-900 flex items-center gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-orange-600 shrink-0" />
+                      Privacy &amp; Liability (Mandatory)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsLegalModalOpen(true)}
+                      className="text-[10px] font-black text-orange-700 hover:text-black underline"
+                    >
+                      Read full notice / PDF
+                    </button>
+                  </div>
+
+                  <label className="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={privacyAccepted}
+                      onChange={(e) => {
+                        setPrivacyAccepted(e.target.checked);
+                        if (errorMsg) setErrorMsg('');
+                      }}
+                      className="w-4 h-4 mt-0.5 accent-orange-600 rounded shrink-0"
+                    />
+                    <span className="text-[11px] font-semibold text-gray-800 leading-snug">
+                      I have read and accept the <strong>Privacy Notice (UK GDPR)</strong> for processing my personal data required to run my MESA UK account. *
+                    </span>
+                  </label>
+
+                  <label className="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={liabilityAccepted}
+                      onChange={(e) => {
+                        setLiabilityAccepted(e.target.checked);
+                        if (errorMsg) setErrorMsg('');
+                      }}
+                      className="w-4 h-4 mt-0.5 accent-orange-600 rounded shrink-0"
+                    />
+                    <span className="text-[11px] font-semibold text-gray-800 leading-snug">
+                      I understand that <strong>MESA UK acts strictly as a technology intermediary</strong>: MESA does not prepare, sell, inspect, or warrant food and accepts no liability for the direct relationship between Chef and Customer (including allergens, food safety, and collection/delivery). *
+                    </span>
+                  </label>
+
+                  {role === 'chef' && (
+                    <label className="flex items-start gap-2.5 cursor-pointer pt-1 border-t border-orange-200/70">
+                      <input
+                        type="checkbox"
+                        checked={chefIndependentAccepted}
+                        onChange={(e) => {
+                          setChefIndependentAccepted(e.target.checked);
+                          if (errorMsg) setErrorMsg('');
+                        }}
+                        className="w-4 h-4 mt-0.5 accent-emerald-600 rounded shrink-0"
+                      />
+                      <span className="text-[11px] font-semibold text-emerald-950 leading-snug">
+                        As an <strong>independent Chef</strong>, I accept sole responsibility for UK food hygiene (FSA / Local Council registration), UK 14 Allergens disclosures, and HMRC tax compliance, and agree to indemnify MESA from any claim arising from my dishes. *
+                      </span>
+                    </label>
+                  )}
+                </div>
+              )}
+
               {errorMsg && (
                 <div className={`p-4 rounded-xl text-xs font-bold border ${errorMsg.includes('Compilato') ? 'bg-orange-50 border-orange-200 text-orange-850' : 'bg-red-50 border-red-200 text-red-500'}`}>
                   {errorMsg}
@@ -888,6 +998,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </button>
           </div>
       </div>
+
+      <LegalConsentModal
+        isOpen={isLegalModalOpen}
+        onClose={() => setIsLegalModalOpen(false)}
+        role={role === 'chef' ? 'chef' : 'client'}
+      />
     </div>
   );
 };
