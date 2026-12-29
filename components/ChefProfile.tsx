@@ -29,12 +29,11 @@ interface ChefProfileProps {
   onAddDish: (dish: Dish) => void;
   favorites: string[];
   onToggleFavorite: (dishId: string) => void;
-  onNavigateToCulture?: () => void;
 }
 
 const DEFAULT_FOOD_IMAGE = DISH_IMAGE_PLACEHOLDER;
 
-export const ChefProfile: React.FC<ChefProfileProps> = ({ chef: rawChef, reviews = [], onBack, onAddDish, favorites, onToggleFavorite, onNavigateToCulture }) => {
+export const ChefProfile: React.FC<ChefProfileProps> = ({ chef: rawChef, reviews = [], onBack, onAddDish, favorites, onToggleFavorite }) => {
   const { lang, tr } = useLanguage();
   const chef = getLocalizedChef(rawChef, lang);
   const [activeTab, setActiveTab] = useState<'menu' | 'heritage' | 'reviews'>('menu');
@@ -377,7 +376,7 @@ export const ChefProfile: React.FC<ChefProfileProps> = ({ chef: rawChef, reviews
          <div className="relative z-10 max-w-2xl">
             <h3 className="text-3xl font-black italic mb-6 text-orange-500">MESA Cultural Project</h3>
             <p className="text-gray-400 text-lg leading-relaxed mb-10 italic">
-               "Ogni piatto ordinato è un voto per la conservazione delle culture locali. Insieme, proteggiamo il patrimonio invisibile dei cuochi locali."
+               "Every ordered dish is a vote to preserve local culinary traditions. Together, we protect the authentic heritage of local home chefs."
             </p>
             <div className="flex flex-wrap gap-6">
                <button
@@ -388,10 +387,7 @@ export const ChefProfile: React.FC<ChefProfileProps> = ({ chef: rawChef, reviews
                  }}
                  className="px-8 py-4 bg-orange-600 text-black font-black uppercase tracking-widest text-[10px] rounded-2xl hover:bg-white transition-all shadow-xl"
                >
-                  Sostieni questo Chef
-               </button>
-               <button onClick={onNavigateToCulture} className="px-8 py-4 border-2 border-white/20 text-white font-black uppercase tracking-widest text-[10px] rounded-2xl hover:bg-white hover:text-black transition-all">
-                  Scopri il Magazine
+                  Support this Chef
                </button>
             </div>
          </div>
