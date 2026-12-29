@@ -43,11 +43,11 @@ const sendMulticastPushAndCleanup = async (tokenDocs, payload) => {
       notification: {
         title: payload.title,
         body: payload.body,
-        icon: 'https://mesa-uk.web.app/icons/icon-192.png',
-        badge: 'https://mesa-uk.web.app/icons/icon-192.png',
+        icon: 'https://uk.mesahome.app/icons/icon-192.png',
+        badge: 'https://uk.mesahome.app/icons/icon-192.png',
       },
       fcmOptions: {
-        link: `https://mesa-uk.web.app${payload.url || '/'}`,
+        link: `https://uk.mesahome.app${payload.url || '/'}`,
       },
     },
   });
