@@ -1805,36 +1805,58 @@ export const PersonalArea: React.FC<PersonalAreaProps> = ({
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {paymentSettings.stripeEnabled && (
-                <div className="bg-indigo-50/70 rounded-3xl p-6 border border-indigo-200 flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
-                    <CreditCard className="w-6 h-6" />
-                  </div>
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="font-black text-gray-900 text-base">Pagamento Elettronico Stripe</h4>
-                      {paymentSettings.stripeMode === 'test' && (
-                        <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300">
-                          Modalità Test
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
-                      Paga online in sicurezza con Carta di credito/debito, Apple Pay o Google Pay su pagina protetta Stripe Checkout.
-                    </p>
-                  </div>
-                </div>
-              )}
-
               {paymentSettings.directPaymentEnabled && (
                 <div className="bg-orange-50/80 rounded-3xl p-6 border border-orange-200 flex items-start gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-orange-600 text-white flex items-center justify-center shrink-0">
                     <Banknote className="w-6 h-6" />
                   </div>
                   <div className="space-y-1">
-                    <h4 className="font-black text-gray-900 text-base">Pagamento diretto al ritiro o alla consegna</h4>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="font-black text-gray-900 text-base">Direct payment on pickup or delivery</h4>
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        Active
+                      </span>
+                    </div>
                     <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
-                      Saldi l&apos;importo direttamente allo chef al ritiro in sede oppure alla consegna a domicilio.
+                      Pay the chef directly upon pickup or home delivery.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {paymentSettings.stripeEnabled ? (
+                <div className="bg-indigo-50/70 rounded-3xl p-6 border border-indigo-200 flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                    <CreditCard className="w-6 h-6" />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="font-black text-gray-900 text-base">Stripe Online Payment</h4>
+                      {paymentSettings.stripeMode === 'test' && (
+                        <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300">
+                          Test Mode
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                      Pay securely online with Credit/Debit Card, Apple Pay or Google Pay via Stripe Checkout.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-gray-50 rounded-3xl p-6 border border-dashed border-gray-300 flex items-start gap-4 opacity-85">
+                  <div className="w-12 h-12 rounded-2xl bg-gray-200 text-gray-500 flex items-center justify-center shrink-0">
+                    <CreditCard className="w-6 h-6" />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="font-black text-gray-700 text-base">Online Payment (Card / Apple Pay / Google Pay)</h4>
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-gray-200 text-gray-700">
+                        On Standby
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                      Online card payments are currently on standby and will be activated soon.
                     </p>
                   </div>
                 </div>
